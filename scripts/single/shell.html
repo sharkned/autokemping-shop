@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Автокемпинг — снаряжение для автотуризма</title>
+    <meta name="description" content="Автокемпинг — снаряжение для автотуризма: автопалатки, маркизы, кемпинговые кухни, крепления и энергия. Новосибирск, доставка по России. Демо-версия сайта одним HTML-файлом.">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>%%BOOTSTRAP_CSS%%</style>
+    <style>%%APP_CSS%%</style>
+    <style>%%ADMIN_CSS%%</style>
+    <style>%%DEMO_CSS%%</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+    <div class="container-xl header-inner">
+        <a class="brand" href="#/">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+            </span>
+            <span class="brand-text">
+                <strong>АВТОКЕМПИНГ</strong>
+                <small>снаряжение для свободы</small>
+            </span>
+        </a>
+
+        <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+            <a href="#/catalog" data-nav="catalog">Каталог</a>
+            <a href="#/constructor" data-nav="constructor">3D-конфигуратор</a>
+            <a href="#/delivery" data-nav="delivery">Доставка и оплата</a>
+            <a href="#/quote" data-nav="quote">Расчёт стоимости</a>
+            <a href="#/contacts" data-nav="contacts">Контакты</a>
+        </nav>
+
+        <div class="header-actions">
+            <a class="header-phone" href="tel:+79125309593">
+                <span class="header-phone-label">Звонок менеджеру</span>
+                <span class="header-phone-number">+7 (912) 530-95-93</span>
+            </a>
+            <a class="cart-btn" href="#/cart" aria-label="Корзина">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
+                <span class="cart-btn-label">Корзина</span>
+                <span class="cart-count" data-cart-count>0</span>
+            </a>
+            <button class="nav-toggle" type="button" data-nav-toggle aria-label="Открыть меню" aria-expanded="false">
+                <span></span><span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<main id="app"></main>
+
+<footer class="site-footer">
+    <div class="container-xl">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a class="brand brand--light" href="#/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+                    </span>
+                    <span class="brand-text"><strong>АВТОКЕМПИНГ</strong><small>снаряжение для свободы</small></span>
+                </a>
+                <p>Подбираем и привозим снаряжение для автотуризма: от палатки на крышу до выдвижной кухни. Помогаем собрать комплект под ваш автомобиль и маршрут.</p>
+                <div class="messenger-row">
+                    <a class="chip chip--wa" href="https://wa.me/79125309593" target="_blank" rel="noopener">WhatsApp</a>
+                    <a class="chip chip--tg" href="https://t.me/autokemping" target="_blank" rel="noopener">Telegram</a>
+                    <a class="chip chip--max" href="https://max.ru/autokemping" target="_blank" rel="noopener">MAX</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Каталог</h4>
+                <a href="#/catalog?category=avtopalatki">Автопалатки</a>
+                <a href="#/catalog?category=markizy">Маркизы и навесы</a>
+                <a href="#/catalog?category=kuhnya">Кемпинговая кухня</a>
+                <a href="#/catalog?category=krepleniya">Крепления и багаж</a>
+                <a href="#/catalog?category=energiya">Энергия и вода</a>
+            </div>
+            <div class="footer-col">
+                <h4>Покупателям</h4>
+                <a href="#/constructor">3D-конфигуратор</a>
+                <a href="#/delivery">Доставка и оплата</a>
+                <a href="#/quote">Заявка на расчёт</a>
+                <a href="#/cart">Корзина</a>
+                <a href="#/contacts">Контакты</a>
+            </div>
+            <div class="footer-col">
+                <h4>Контакты</h4>
+                <a class="footer-phone" href="tel:+79125309593">+7 (912) 530-95-93</a>
+                <a href="mailto:hello@autokemping.ru">hello@autokemping.ru</a>
+                <span>Новосибирск, ул. Фабричная, 31, склад №4</span>
+                <span>Ежедневно 10:00 — 20:00</span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Автокемпинг. Снаряжение для свободы.</span>
+            <span class="footer-note">Демо-файл сайта: корзина, заказы, заявки и изменения в демо-панели администратора сохраняются только в вашем браузере и никуда не отправляются. Информация на сайте не является публичной офертой.</span>
+            <a href="#/admin" class="footer-admin">Панель администратора</a>
+        </div>
+    </div>
+</footer>
+
+<template id="tpl-home">%%TPL_HOME%%</template>
+<template id="tpl-constructor">%%TPL_CONSTRUCTOR%%</template>
+<template id="tpl-delivery">%%TPL_DELIVERY%%</template>
+<template id="tpl-contacts">%%TPL_CONTACTS%%</template>
+<template id="tpl-quote">%%TPL_QUOTE%%</template>
+
+<script type="text/plain" id="three-b64">%%THREE_B64%%</script>
+<script type="text/plain" id="ctor-src">%%CTOR_SRC%%</script>
+<script>%%APP_JS%%</script>
+</body>
+</html>

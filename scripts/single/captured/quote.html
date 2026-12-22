@@ -1,0 +1,119 @@
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="/">Главная</a>
+                <span>Расчёт стоимости</span>
+            </nav>
+            <span class="eyebrow">Индивидуальный расчёт</span>
+            <h1 class="display-sm mt-2">Заявка на расчёт стоимости</h1>
+            <p class="lead">Укажите товар, количество и контакты — менеджер подготовит предложение с учётом доставки в ваш город и свяжется с вами.</p>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <div class="quote-layout">
+            <div class="quote-form-card">
+                
+                <form action="/quote" method="post" novalidate><input type="hidden" name="_csrf" value="a5e9af35-d33f-46e4-a586-704bc218a865"/>
+                    <div class="mb-3">
+                        <label class="form-label" for="quoteProduct">Интересующий товар</label>
+                        <select class="form-select" data-quote-select id="productId" name="productId">
+                            <option value="">Подбор комплекта / другой товар</option>
+                            <option value="7">Автохолодильник 45 л — 42 000 ₽</option>
+                            <option value="8">Багажник-платформа Trail 160 — 46 800 ₽</option>
+                            <option value="5">Выдвижная кухня CampKit 90 — 54 500 ₽</option>
+                            <option value="12">Душевой набор с насосом 12 В — 8 700 ₽</option>
+                            <option value="11">Канистра для воды 20 л — 3 900 ₽</option>
+                            <option value="6">Кухонный модуль BaseCamp — 39 900 ₽</option>
+                            <option value="3">Маркиза 270° Shadow Wing — 78 000 ₽</option>
+                            <option value="4">Маркиза-зонт QuickShade 2.5 — 32 900 ₽</option>
+                            <option value="2">Палатка на крышу Lite Nomad 140 — 169 000 ₽</option>
+                            <option value="1">Палатка на крышу SkyCamp 2.0 — 289 000 ₽</option>
+                            <option value="9">Поперечины аэродинамические 130 см — 12 400 ₽</option>
+                            <option value="10">Портативная станция 1000 Вт·ч — 74 900 ₽</option>
+                        </select>
+                        <div class="form-text">Выберите позицию из каталога или укажите свой вариант ниже.</div>
+                    </div>
+
+                    <div class="mb-3" id="quoteProductNameField">
+                        <label class="form-label" for="quoteProductName">Название товара или задачи</label>
+                        <input class="form-control" id="quoteProductName" type="text" placeholder="Например: маркиза 270° на Prado 150 или подбор комплекта на Ниву" name="productName" value="">
+                        
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="quantity">Количество *</label>
+                            <input class="form-control" id="quantity" type="number" min="1" max="999" name="quantity" value="1">
+                            
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="name">Ваше имя *</label>
+                            <input class="form-control" id="name" type="text" placeholder="Как к вам обращаться" autocomplete="name" name="name" value="">
+                            
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label" for="quotePhone">Телефон *</label>
+                        <input class="form-control" id="quotePhone" type="tel" placeholder="+7 (999) 123-45-67" autocomplete="tel" name="phone" value="">
+                        
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label" for="quoteComment">Комментарий</label>
+                        <textarea class="form-control" id="quoteComment" placeholder="Марка и модель автомобиля, город доставки, желаемые сроки, вопросы по установке…" name="comment"></textarea>
+                        
+                    </div>
+
+                    <div class="consent-row mt-3">
+                        <input class="form-check-input mt-1" type="checkbox" id="quoteConsent" name="consent" value="true"><input type="hidden" name="_consent" value="on"/>
+                        <label class="form-check-label" for="quoteConsent">Согласен на обработку персональных данных для ответа на заявку.</label>
+                    </div>
+                    
+
+                    <button class="btn-x btn-ember btn-block mt-4" type="submit">Отправить заявку менеджеру</button>
+                    <p class="summary-note">Обычно отвечаем в течение 15 минут в рабочее время (ежедневно 10:00 — 20:00).</p>
+                </form>
+            </div>
+
+            <aside class="quote-side">
+                <div class="info-card">
+                    <h3>Что входит в расчёт</h3>
+                    <p>Готовим смету так, чтобы итог не изменился при получении.</p>
+                    <ul class="info-list">
+                        <li>Стоимость товара и комплектующих</li>
+                        <li>Проверка совместимости с вашим автомобилем</li>
+                        <li>Доставка до города или пункта выдачи</li>
+                        <li>Сроки поставки, если позиции нет на складе</li>
+                    </ul>
+                    <div class="provider-chips">
+                        <a class="chip" style="background:transparent;border-color:rgba(255,255,255,.25);color:#fff" href="https://wa.me/73835550172" target="_blank" rel="noopener">WhatsApp</a>
+                        <a class="chip" style="background:transparent;border-color:rgba(255,255,255,.25);color:#fff" href="https://t.me/autokemping" target="_blank" rel="noopener">Telegram</a>
+                        <a class="chip" style="background:transparent;border-color:rgba(255,255,255,.25);color:#fff" href="https://max.ru/autokemping" target="_blank" rel="noopener">MAX</a>
+                    </div>
+                </div>
+
+                <div class="checkout-card mt-3">
+                    <h2>Как это работает</h2>
+                    <div class="quote-benefits">
+                        <div class="quote-benefit">
+                            <span class="quote-benefit-num">1</span>
+                            <div><strong>Вы оставляете заявку</strong><span>Товар, количество и контакты — этого достаточно.</span></div>
+                        </div>
+                        <div class="quote-benefit">
+                            <span class="quote-benefit-num">2</span>
+                            <div><strong>Мы считаем и уточняем</strong><span>Проверяем наличие, совместимость и стоимость доставки.</span></div>
+                        </div>
+                        <div class="quote-benefit">
+                            <span class="quote-benefit-num">3</span>
+                            <div><strong>Вы получаете предложение</strong><span>Согласовываем состав, сроки и оформляем заказ.</span></div>
+                        </div>
+                    </div>
+                    <p class="summary-note">Или позвоните нам: <a href="tel:+73835550172">+7 (383) 555-01-72</a></p>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
