@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — Админка Автокемпинг'">Админка</title>
+    <meta name="csrf" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<aside th:fragment="sidebar(active)" class="admin-side">
+    <a class="admin-brand" th:href="@{/admin}">
+        <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+        </span>
+        <span><strong>АВТОКЕМПИНГ</strong><small>Панель управления</small></span>
+    </a>
+
+    <nav class="admin-nav" aria-label="Навигация админки">
+        <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'is-active'">Обзор</a>
+        <a th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'is-active'">Товары</a>
+        <a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'is-active'">Категории</a>
+        <a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'is-active'">
+            Заказы
+            <span class="nav-count" th:if="${adminNewOrders > 0}" th:text="${adminNewOrders}">0</span>
+        </a>
+        <a th:href="@{/admin/quotes}" th:classappend="${active == 'quotes'} ? 'is-active'">
+            Заявки на расчёт
+            <span class="nav-count" th:if="${adminNewQuotes > 0}" th:text="${adminNewQuotes}">0</span>
+        </a>
+        <span class="nav-sep">Сайт</span>
+        <a th:href="@{/}" target="_blank" rel="noopener">Открыть витрину ↗</a>
+    </nav>
+
+    <div class="admin-side-foot">
+        <a th:href="@{/admin/products/new}">+ Добавить товар</a>
+        <form th:action="@{/admin/logout}" method="post">
+            <button type="submit">Выйти из панели</button>
+        </form>
+    </div>
+</aside>
+
+<div th:fragment="flash" class="toast-stack" id="toastStack" aria-live="polite">
+    <div class="toast-item toast-ok" th:if="${adminMessage}" th:text="${adminMessage}">Сохранено</div>
+    <div class="toast-item toast-err" th:if="${adminError}" th:text="${adminError}">Ошибка</div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

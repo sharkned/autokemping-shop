@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Заявки на расчёт')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('quotes')}"></aside>
+
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <div class="admin-topbar">
+            <div>
+                <div class="crumb">Продажи</div>
+                <h1>Заявки на расчёт стоимости</h1>
+            </div>
+            <a class="btn-admin" th:href="@{/admin/orders}">К заказам</a>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-filters">
+                <a class="chip" th:href="@{/admin/quotes}" th:classappend="${status == null} ? 'is-active'">Все</a>
+                <a class="chip" th:each="s : ${statuses}" th:href="@{/admin/quotes(status=${s.name()})}"
+                   th:classappend="${status != null and status.name() == s.name()} ? 'is-active'" th:text="${s.label}">Новая</a>
+                <span class="muted ms-auto" style="font-size:.84rem">Найдено: <b th:text="${result.totalElements}">0</b></span>
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(quotes)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr><th>Дата</th><th>Клиент</th><th>Товар</th><th>Кол-во</th><th>Комментарий</th><th>Статус</th><th>Действие</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="quote : ${quotes}">
+                        <td class="muted" th:text="${quote.createdAtText}">01.01.2026 12:00</td>
+                        <td>
+                            <div class="fw-bold" th:text="${quote.name}">Имя</div>
+                            <a class="muted" th:href="@{'tel:' + ${quote.phone}}" th:text="${quote.phone}">+7 (999) 000-00-00</a>
+                        </td>
+                        <td style="max-width:260px" th:text="${quote.productName}">Товар</td>
+                        <td th:text="${quote.quantity} + ' шт.'">1 шт.</td>
+                        <td style="max-width:280px">
+                            <span th:if="${quote.comment != null}" th:text="${quote.comment}">Комментарий</span>
+                            <span class="muted" th:if="${quote.comment == null}">—</span>
+                        </td>
+                        <td><span class="status-badge" th:attr="data-style=${quote.status.style}" th:text="${quote.status.label}">Новая</span></td>
+                        <td>
+                            <form th:action="@{'/admin/quotes/' + ${quote.id} + '/status'}" method="post" class="d-flex gap-2 align-items-center">
+                                <select class="form-select form-select-sm" name="status" style="min-width:140px" aria-label="Статус заявки">
+                                    <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}"
+                                            th:selected="${s.name() == quote.status.name()}">Новая</option>
+                                </select>
+                                <button class="btn-admin btn-admin--sm btn-admin--primary" type="submit">ОК</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-admin" th:if="${#lists.isEmpty(quotes)}">Заявок с таким статусом пока нет.</div>
+
+            <nav class="pagination-x" th:if="${result.totalPages > 1}" style="margin-top:20px">
+                <a th:classappend="${result.first} ? 'is-disabled'"
+                   th:href="@{/admin/quotes(status=${status != null ? status.name() : null}, page=${result.number - 1})}">←</a>
+                <th:block th:each="i : ${#numbers.sequence(0, result.totalPages - 1)}">
+                    <span th:if="${i == result.number}" class="is-active" th:text="${i + 1}">1</span>
+                    <a th:unless="${i == result.number}"
+                       th:href="@{/admin/quotes(status=${status != null ? status.name() : null}, page=${i})}" th:text="${i + 1}">2</a>
+                </th:block>
+                <a th:classappend="${result.last} ? 'is-disabled'"
+                   th:href="@{/admin/quotes(status=${status != null ? status.name() : null}, page=${result.number + 1})}">→</a>
+            </nav>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

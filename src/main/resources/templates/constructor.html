@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('3D-конфигуратор', 'constructor')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('constructor')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="constructor-page">
+    <!-- Заголовок -->
+    <section class="constructor-hero">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <span>3D-конфигуратор</span>
+            </nav>
+            <div class="constructor-hero-row">
+                <div>
+                    <span class="eyebrow" style="color:#F0B48F">3D-конфигуратор</span>
+                    <h1>Соберите лагерь на колёсах <em>в 3D</em></h1>
+                </div>
+                <p>Выберите автомобиль и снаряжение — всё сразу появится на крыше, в багажнике и рядом с машиной. Цены и наличие берутся из каталога, а готовый комплект добавляется в корзину одной кнопкой.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="constructor-body">
+        <div class="container-xl">
+            <div class="constructor-layout">
+                <!-- 3D-сцена -->
+                <div class="constructor-view">
+                    <div class="constructor-stage" id="constructorStage" data-constructor-stage
+                         th:attr="data-crossbars-id=${products['crossbars'] != null ? products['crossbars'].id : ''},
+                                  data-crossbars-price=${products['crossbars'] != null ? products['crossbars'].price : ''},
+                                  data-crossbars-old-price=${products['crossbars'] != null and products['crossbars'].oldPrice != null ? products['crossbars'].oldPrice : ''},
+                                  data-crossbars-name=${products['crossbars'] != null ? products['crossbars'].name : 'Поперечины'},
+                                  data-crossbars-url=${products['crossbars'] != null ? '/product/' + products['crossbars'].slug : ''}">
+                        <canvas id="constructorCanvas" aria-label="3D-модель автомобиля со снаряжением" tabindex="0"></canvas>
+                        <div class="constructor-stage-badge"><span class="dot"></span><span id="stageCarName">Кроссовер · Графит</span></div>
+                        <div class="constructor-stage-tools">
+                            <button type="button" class="stage-btn" data-cam-reset title="Вернуть исходный ракурс">Сбросить ракурс</button>
+                        </div>
+                        <div class="constructor-stage-hint" id="stageHint">Потяните, чтобы вращать · колесо — масштаб</div>
+                        <div class="constructor-loading" id="constructorLoading">Загружаем 3D-сцену…</div>
+                        <div class="constructor-fallback" id="constructorFallback" hidden>
+                            <strong>3D-сцена недоступна</strong>
+                            <p>Похоже, браузер не поддерживает WebGL или не загрузился модуль Three.js. Конфигуратор и расчёт стоимости продолжают работать — выбирайте опции в панели справа.</p>
+                        </div>
+                    </div>
+                    <div class="constructor-notes" id="constructorNotes" aria-live="polite"></div>
+                </div>
+
+                <!-- Панель настроек -->
+                <aside class="constructor-panel" aria-label="Настройки комплекта">
+                    <div class="constructor-panel-head">
+                        <div>
+                            <span class="eyebrow">Конфигурация</span>
+                            <h2>Ваш комплект</h2>
+                        </div>
+                        <button type="button" class="cfg-reset" data-config-reset>Сбросить</button>
+                    </div>
+
+                    <!-- 01. Автомобиль -->
+                    <section class="cfg-block">
+                        <h3 class="cfg-block-title"><span>01</span> Автомобиль</h3>
+                        <div class="cfg-seg" role="radiogroup" aria-label="Тип автомобиля">
+                            <label class="cfg-seg-item">
+                                <input type="radio" name="car" data-opt="car" value="suv" checked>
+                                <span>Кроссовер</span>
+                            </label>
+                            <label class="cfg-seg-item">
+                                <input type="radio" name="car" data-opt="car" value="offroad">
+                                <span>Внедорожник</span>
+                            </label>
+                            <label class="cfg-seg-item">
+                                <input type="radio" name="car" data-opt="car" value="wagon">
+                                <span>Универсал</span>
+                            </label>
+                        </div>
+
+                        <div class="cfg-color-row">
+                            <span class="cfg-sublabel">Цвет кузова</span>
+                            <div class="cfg-swatches" role="radiogroup" aria-label="Цвет кузова">
+                                <label class="cfg-swatch" title="Графит">
+                                    <input type="radio" name="color" data-opt="color" value="graphite" checked>
+                                    <span style="--sw:#2f3438"></span>
+                                </label>
+                                <label class="cfg-swatch" title="Жемчужный">
+                                    <input type="radio" name="color" data-opt="color" value="pearl">
+                                    <span style="--sw:#e4e2da"></span>
+                                </label>
+                                <label class="cfg-swatch" title="Лесной">
+                                    <input type="radio" name="color" data-opt="color" value="forest">
+                                    <span style="--sw:#1f3d2e"></span>
+                                </label>
+                                <label class="cfg-swatch" title="Песчаный">
+                                    <input type="radio" name="color" data-opt="color" value="sand">
+                                    <span style="--sw:#b49c74"></span>
+                                </label>
+                                <label class="cfg-swatch" title="Терракота">
+                                    <input type="radio" name="color" data-opt="color" value="ember">
+                                    <span style="--sw:#9a3a22"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <label class="cfg-switch">
+                            <input type="checkbox" data-opt="rails" checked>
+                            <span class="cfg-switch-ui" aria-hidden="true"></span>
+                            <span class="cfg-switch-text">
+                                <strong>Рейлинги на крыше</strong>
+                                <small>Без рейлингов палатка и маркиза ставятся на поперечины — конфигуратор сам добавит их в комплект.</small>
+                            </span>
+                        </label>
+                    </section>
+
+                    <!-- 02. Палатка -->
+                    <section class="cfg-block">
+                        <h3 class="cfg-block-title"><span>02</span> Палатка на крышу</h3>
+                        <div class="cfg-options">
+                            <label class="cfg-option">
+                                <input type="radio" name="tent" data-opt="tent" value="none">
+                                <span class="cfg-option-body">
+                                    <span class="cfg-option-mark" aria-hidden="true"></span>
+                                    <span class="cfg-option-text"><strong>Без палатки</strong><small>Оставить крышу свободной</small></span>
+                                    <span class="cfg-option-price"><strong>0 ₽</strong></span>
+                                </span>
+                            </label>
+                            <th:block th:with="p=${products['skycamp']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="radio" name="tent" data-opt="tent" value="skycamp" checked
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Палатка на крышу SkyCamp 2.0</strong><small th:text="${p.shortDescription}">Жёсткий корпус, монтаж за 30 секунд.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">289 000 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">319 000 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                            <th:block th:with="p=${products['lite']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="radio" name="tent" data-opt="tent" value="lite"
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Палатка на крышу Lite Nomad 140</strong><small th:text="${p.shortDescription}">Лёгкая палатка-ракушка для двоих.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">169 000 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">169 000 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                        </div>
+                    </section>
+
+                    <!-- 03. Маркиза -->
+                    <section class="cfg-block">
+                        <h3 class="cfg-block-title"><span>03</span> Маркиза</h3>
+                        <div class="cfg-options">
+                            <label class="cfg-option">
+                                <input type="radio" name="awning" data-opt="awning" value="none">
+                                <span class="cfg-option-body">
+                                    <span class="cfg-option-mark" aria-hidden="true"></span>
+                                    <span class="cfg-option-text"><strong>Без маркизы</strong><small>Тент не нужен</small></span>
+                                    <span class="cfg-option-price"><strong>0 ₽</strong></span>
+                                </span>
+                            </label>
+                            <th:block th:with="p=${products['shadow']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="radio" name="awning" data-opt="awning" value="shadow" checked
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Маркиза 270° Shadow Wing</strong><small th:text="${p.shortDescription}">Укрывает кухню и вход в палатку.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">78 000 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">86 000 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                            <th:block th:with="p=${products['quick']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="radio" name="awning" data-opt="awning" value="quick"
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Маркиза-зонт QuickShade 2.5</strong><small th:text="${p.shortDescription}">Раскрывается одним движением.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">32 900 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">32 900 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                        </div>
+                    </section>
+
+                    <!-- 04. Лагерь и быт -->
+                    <section class="cfg-block">
+                        <h3 class="cfg-block-title"><span>04</span> Лагерь и быт</h3>
+                        <div class="cfg-options">
+                            <th:block th:with="p=${products['kitchen']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="checkbox" name="kitchen" data-opt="kitchen" value="kitchen"
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Выдвижная кухня CampKit 90</strong><small th:text="${p.shortDescription}">Ящик с плитой и мойкой из багажника.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">54 500 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">54 500 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                            <th:block th:with="p=${products['platform']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="checkbox" name="platform" data-opt="platform" value="platform"
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Багажник-платформа Trail 160</strong><small th:text="${p.shortDescription}">Площадка под палатку и ящики.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">46 800 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">49 900 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                            <th:block th:with="p=${products['power']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="checkbox" name="power" data-opt="power" value="power"
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Портативная станция 1000 Вт·ч</strong><small th:text="${p.shortDescription}">Питание для холодильника и света.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">74 900 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">74 900 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                            <th:block th:with="p=${products['fridge']}">
+                                <label class="cfg-option" th:if="${p != null}">
+                                    <input type="checkbox" name="fridge" data-opt="fridge" value="fridge"
+                                           th:attr="data-id=${p.id},data-price=${p.price},data-old-price=${p.oldPrice != null ? p.oldPrice : ''},data-name=${p.name},data-url=${'/product/' + p.slug}">
+                                    <span class="cfg-option-body">
+                                        <span class="cfg-option-mark" aria-hidden="true"></span>
+                                        <span class="cfg-option-text"><strong th:text="${p.name}">Автохолодильник 45 л</strong><small th:text="${p.shortDescription}">Компрессорный, 12/220 В.</small></span>
+                                        <span class="cfg-option-price"><strong th:text="${p.priceText}">42 000 ₽</strong><s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">42 000 ₽</s></span>
+                                    </span>
+                                </label>
+                            </th:block>
+                        </div>
+                    </section>
+
+                    <!-- Итог -->
+                    <section class="cfg-summary" id="constructorSummary">
+                        <div class="cfg-summary-head">
+                            <h3>Итог комплекта</h3>
+                            <span class="cfg-count" id="cfgCount">2 позиции</span>
+                        </div>
+                        <ul class="cfg-kit" id="cfgKit">
+                            <th:block th:with="p=${products['skycamp']}">
+                                <li class="cfg-kit-item" th:if="${p != null}">
+                                    <span class="cfg-kit-name" th:text="${p.name}">Палатка на крышу SkyCamp 2.0</span>
+                                    <span class="cfg-kit-price" th:text="${p.priceText}">289 000 ₽</span>
+                                </li>
+                            </th:block>
+                            <th:block th:with="p=${products['shadow']}">
+                                <li class="cfg-kit-item" th:if="${p != null}">
+                                    <span class="cfg-kit-name" th:text="${p.name}">Маркиза 270° Shadow Wing</span>
+                                    <span class="cfg-kit-price" th:text="${p.priceText}">78 000 ₽</span>
+                                </li>
+                            </th:block>
+                        </ul>
+                        <div class="cfg-savings" id="cfgSavings" hidden>Выгода <strong id="cfgSavingsValue">38 000 ₽</strong></div>
+                        <div class="cfg-total">
+                            <span>Итого за комплект</span>
+                            <strong id="cfgTotal">367 000 ₽</strong>
+                        </div>
+                        <p class="cfg-total-note">Доставка рассчитывается при оформлении заказа. Наличие и совместимость подтверждает менеджер.</p>
+                        <button type="button" class="btn-x btn-ember btn-block" id="cfgAddToCart">Добавить комплект в корзину</button>
+                        <a class="btn-x btn-outline btn-block" id="cfgQuoteLink" th:href="@{/quote}">Заявка на расчёт комплекта</a>
+                        <p class="cfg-cart-note" id="cfgCartNote" hidden></p>
+                        <noscript>
+                            <p class="cfg-cart-note">Для интерактивного 3D-конфигуратора нужен JavaScript. Доступные товары — в <a th:href="@{/catalog}">каталоге</a>.</p>
+                        </noscript>
+                    </section>
+                </aside>
+            </div>
+
+            <!-- Подсказки -->
+            <div class="constructor-tips">
+                <div class="constructor-tip">
+                    <span class="constructor-tip-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 4 7v6c0 4.2 3.4 7 8 8 4.6-1 8-3.8 8-8V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
+                    <div><strong>Совместимость учитывается</strong><span>Без рейлингов палатка и маркиза автоматически получают поперечины, а платформа ставится на штатные точки.</span></div>
+                </div>
+                <div class="constructor-tip">
+                    <span class="constructor-tip-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18"/><path d="M17 7.5c0-1.7-2.2-2.5-5-2.5s-5 1-5 3 2 2.6 5 3 5 1.3 5 3-2.2 3-5 3-5-.8-5-2.5"/></svg>
+                    </span>
+                    <div><strong>Цены — из каталога</strong><span>Конфигуратор использует те же товары, цены и остатки, что и витрина. Измените цену в админке — она сразу обновится здесь.</span></div>
+                </div>
+                <div class="constructor-tip">
+                    <span class="constructor-tip-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
+                    </span>
+                    <div><strong>В корзину одной кнопкой</strong><span>Комплект добавится целиком — останется выбрать доставку и оформить заказ. Или отправьте его менеджеру на расчёт.</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script type="module" th:src="@{/js/constructor.js}"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, active)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' — Автокемпинг'">Автокемпинг</title>
+    <meta name="description" content="Автокемпинг — снаряжение для автотуризма: автопалатки, маркизы, кемпинговые кухни, крепления и энергия. Новосибирск, доставка по России.">
+    <meta name="csrf" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="header(active)" class="site-header" id="siteHeader">
+    <div class="container-xl header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+            </span>
+            <span class="brand-text">
+                <strong>АВТОКЕМПИНГ</strong>
+                <small>снаряжение для свободы</small>
+            </span>
+        </a>
+
+        <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+            <a th:href="@{/catalog}" th:classappend="${active == 'catalog'} ? 'is-active'">Каталог</a>
+            <a th:href="@{/constructor}" th:classappend="${active == 'constructor'} ? 'is-active'">3D-конфигуратор</a>
+            <a th:href="@{/delivery}" th:classappend="${active == 'delivery'} ? 'is-active'">Доставка и оплата</a>
+            <a th:href="@{/quote}" th:classappend="${active == 'quote'} ? 'is-active'">Расчёт стоимости</a>
+            <a th:href="@{/contacts}" th:classappend="${active == 'contacts'} ? 'is-active'">Контакты</a>
+        </nav>
+
+        <div class="header-actions">
+            <a class="header-phone" th:href="@{'tel:' + ${contacts.phoneHref}}">
+                <span class="header-phone-label">Звонок менеджеру</span>
+                <span class="header-phone-number" th:text="${contacts.phone}">+7 (383) 555-01-72</span>
+            </a>
+            <a class="cart-btn" th:href="@{/cart}" aria-label="Корзина">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
+                <span class="cart-btn-label">Корзина</span>
+                <span class="cart-count" data-cart-count th:text="${cartCount}">0</span>
+            </a>
+            <button class="nav-toggle" type="button" data-nav-toggle aria-label="Открыть меню" aria-expanded="false">
+                <span></span><span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash" class="toast-stack" id="toastStack" aria-live="polite">
+    <div class="toast-item toast-ok" th:if="${cartMessage}" th:text="${cartMessage}">Товар добавлен в корзину</div>
+    <div class="toast-item toast-err" th:if="${cartError}" th:text="${cartError}">Ошибка</div>
+    <div class="toast-item toast-ok" th:if="${adminMessage}" th:text="${adminMessage}">Сохранено</div>
+    <div class="toast-item toast-err" th:if="${adminError}" th:text="${adminError}">Ошибка</div>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container-xl">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a class="brand brand--light" th:href="@{/}">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+                    </span>
+                    <span class="brand-text"><strong>АВТОКЕМПИНГ</strong><small>снаряжение для свободы</small></span>
+                </a>
+                <p>Подбираем и привозим снаряжение для автотуризма: от палатки на крышу до выдвижной кухни. Помогаем собрать комплект под ваш автомобиль и маршрут.</p>
+                <div class="messenger-row">
+                    <a class="chip chip--wa" th:if="${!#strings.isEmpty(contacts.whatsapp)}" th:href="${contacts.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
+                    <a class="chip chip--tg" th:if="${!#strings.isEmpty(contacts.telegram)}" th:href="${contacts.telegram}" target="_blank" rel="noopener">Telegram</a>
+                    <a class="chip chip--max" th:if="${!#strings.isEmpty(contacts.max)}" th:href="${contacts.max}" target="_blank" rel="noopener">MAX</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Каталог</h4>
+                <a th:each="cat : ${navCategories}" th:href="@{/catalog(category=${cat.slug})}" th:text="${cat.name}">Автопалатки</a>
+            </div>
+            <div class="footer-col">
+                <h4>Покупателям</h4>
+                <a th:href="@{/constructor}">3D-конфигуратор</a>
+                <a th:href="@{/delivery}">Доставка и оплата</a>
+                <a th:href="@{/quote}">Заявка на расчёт</a>
+                <a th:href="@{/cart}">Корзина</a>
+                <a th:href="@{/contacts}">Контакты</a>
+            </div>
+            <div class="footer-col">
+                <h4>Контакты</h4>
+                <a class="footer-phone" th:href="@{'tel:' + ${contacts.phoneHref}}" th:text="${contacts.phone}">+7 (383) 555-01-72</a>
+                <a th:href="@{'mailto:' + ${contacts.email}}" th:text="${contacts.email}">hello@autokemping.ru</a>
+                <span th:text="${contacts.city} + ', ' + ${contacts.address}">Новосибирск, ул. Фабричная, 31</span>
+                <span th:text="${contacts.workHours}">Ежедневно 10:00 — 20:00</span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© <span th:text="${currentYear}">2026</span> Автокемпинг. Снаряжение для свободы.</span>
+            <span class="footer-note">Информация на сайте не является публичной офертой. Цены и наличие подтверждает менеджер.</span>
+            <a th:href="@{/admin}" class="footer-admin">Панель администратора</a>
+        </div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

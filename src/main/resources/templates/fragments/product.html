@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<article class="product-card" th:fragment="card(p)" th:classappend="${p.stock <= 0} ? 'is-out'">
+    <a class="product-media" th:href="@{'/product/' + ${p.slug}}">
+        <img th:src="${p.imageUrl != null ? p.imageUrl : '/img/placeholder.svg'}" th:alt="${p.name}" loading="lazy">
+        <span class="product-flags">
+            <span class="badge-soft badge-sale" th:if="${p.discountPercent > 0}" th:text="'-' + ${p.discountPercent} + '%'">-10%</span>
+            <span class="badge-soft badge-out" th:if="${p.stock <= 0}">Под заказ</span>
+        </span>
+        <span class="product-cat" th:if="${p.category != null}" th:text="${p.category.name}">Автопалатки</span>
+    </a>
+    <div class="product-body">
+        <h3 class="product-name">
+            <a th:href="@{'/product/' + ${p.slug}}" th:text="${p.name}">Палатка на крышу</a>
+        </h3>
+        <p class="product-desc" th:text="${p.shortDescription}">Краткое описание товара</p>
+        <div class="product-footer">
+            <div class="product-price">
+                <strong th:text="${p.priceText}">289 000 ₽</strong>
+                <s th:if="${p.oldPrice != null}" th:text="${p.oldPriceText}">319 000 ₽</s>
+            </div>
+            <form th:if="${p.stock > 0}" th:action="@{/cart/add}" method="post"
+                  data-cart-form th:attr="data-product-id=${p.id}">
+                <input type="hidden" name="productId" th:value="${p.id}">
+                <input type="hidden" name="quantity" value="1">
+                <button class="add-btn" type="submit" aria-label="Добавить в корзину" title="Добавить в корзину">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+            </form>
+            <a th:if="${p.stock <= 0}" class="add-btn is-out" th:href="@{/quote(product=${p.id})}"
+               aria-label="Запросить расчёт" title="Запросить расчёт">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+        </div>
+    </div>
+</article>
+
+</body>
+</html>

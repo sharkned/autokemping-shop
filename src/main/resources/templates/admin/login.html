@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Вход в панель')}"></head>
+<body>
+<div class="login-page">
+    <div class="login-card">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+            </span>
+            <span class="brand-text"><strong>АВТОКЕМПИНГ</strong><small>снаряжение для свободы</small></span>
+        </a>
+
+        <h1>Вход в панель управления</h1>
+        <p class="sub">Закрытый раздел для администраторов магазина.</p>
+
+        <div class="alert-x alert-x--err" th:if="${param.error != null}">
+            Неверный логин или пароль. Попробуйте ещё раз.
+        </div>
+        <div class="alert-x alert-x--ok" th:if="${param.logout != null}">
+            Вы вышли из панели. До встречи!
+        </div>
+
+        <form th:action="@{/admin/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="username">Логин</label>
+                <input class="form-control" id="username" name="username" type="text" required autofocus autocomplete="username" placeholder="admin">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Пароль</label>
+                <input class="form-control" id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button class="btn-x btn-ink" type="submit">Войти в панель</button>
+        </form>
+
+        <a class="login-back" th:href="@{/}">← Вернуться на сайт</a>
+    </div>
+</div>
+</body>
+</html>

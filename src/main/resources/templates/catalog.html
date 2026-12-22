@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Каталог', 'catalog')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('catalog')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <span th:if="${selectedCategory == null}">Каталог</span>
+                <th:block th:if="${selectedCategory != null}">
+                    <a th:href="@{/catalog}">Каталог</a>
+                    <span th:text="${selectedCategory.name}">Автопалатки</span>
+                </th:block>
+            </nav>
+            <span class="eyebrow">Каталог снаряжения</span>
+            <h1 class="display-sm mt-2" th:text="${selectedCategory != null ? selectedCategory.name : 'Всё для жизни за пределами асфальта'}">Всё для жизни за пределами асфальта</h1>
+            <p class="lead" th:text="${selectedCategory != null ? selectedCategory.description : 'Автопалатки, маркизы, кемпинговые кухни, крепления и энергия. Фильтруйте по категории, цене и наличию — добавляйте в корзину то, что подходит вашему маршруту.'}">
+                Описание раздела
+            </p>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <div class="catalog-layout">
+            <!-- Фильтры -->
+            <aside class="filter-card" id="catalogFilters">
+                <form method="get" th:action="@{/catalog}">
+                    <input type="hidden" name="q" th:value="${q}" th:if="${!#strings.isEmpty(q)}">
+                    <input type="hidden" name="sort" th:value="${sort}">
+
+                    <div class="filter-group">
+                        <div class="filter-title">Категории</div>
+                        <div class="filter-list">
+                            <a th:href="@{/catalog(q=${q}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort})}"
+                               th:classappend="${selectedCategory == null} ? 'is-active'">Все товары</a>
+                            <a th:each="cat : ${categories}"
+                               th:href="@{/catalog(q=${q}, category=${cat.slug}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort})}"
+                               th:classappend="${selectedCategory != null and selectedCategory.id == cat.id} ? 'is-active'"
+                               th:text="${cat.name}">Автопалатки</a>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Цена, ₽</div>
+                        <div class="price-row">
+                            <input class="form-control" type="number" name="minPrice" min="0" step="100"
+                                   placeholder="от" th:value="${minPrice}" aria-label="Цена от">
+                            <input class="form-control" type="number" name="maxPrice" min="0" step="100"
+                                   placeholder="до" th:value="${maxPrice}" aria-label="Цена до">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Наличие</div>
+                        <div class="filter-list">
+                            <label>
+                                <input type="checkbox" name="inStock" value="true" th:checked="${inStock}">
+                                Только в наличии
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="filter-group d-grid gap-2">
+                        <button class="btn-x btn-ink btn-sm-x" type="submit">Применить фильтры</button>
+                        <a class="btn-x btn-outline btn-sm-x" th:href="@{/catalog}">Сбросить</a>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Список товаров -->
+            <div>
+                <div class="catalog-toolbar">
+                    <form class="search-form" method="get" th:action="@{/catalog}">
+                        <input type="hidden" name="category" th:value="${selectedCategory != null ? selectedCategory.slug : ''}">
+                        <input type="hidden" name="minPrice" th:value="${minPrice}">
+                        <input type="hidden" name="maxPrice" th:value="${maxPrice}">
+                        <input type="hidden" name="inStock" th:value="${inStock}">
+                        <input type="hidden" name="sort" th:value="${sort}">
+                        <input class="form-control" type="search" name="q" th:value="${q}" placeholder="Поиск по каталогу: палатка, маркиза, кухня…" aria-label="Поиск по каталогу">
+                        <button class="btn-x btn-ink btn-sm-x" type="submit">Найти</button>
+                    </form>
+                    <div class="catalog-toolbar-right">
+                        <button class="btn-x btn-outline btn-sm-x filter-mobile-toggle" type="button" data-filter-toggle>Фильтры</button>
+                        <span class="result-count">Найдено: <b th:text="${result.totalElements}">12</b></span>
+                        <form method="get" th:action="@{/catalog}">
+                            <input type="hidden" name="q" th:value="${q}" th:if="${!#strings.isEmpty(q)}">
+                            <input type="hidden" name="category" th:value="${selectedCategory != null ? selectedCategory.slug : ''}">
+                            <input type="hidden" name="minPrice" th:value="${minPrice}">
+                            <input type="hidden" name="maxPrice" th:value="${maxPrice}">
+                            <input type="hidden" name="inStock" th:value="${inStock}">
+                            <select class="form-select sort-select" name="sort" onchange="this.form.submit()" aria-label="Сортировка">
+                                <option value="popular" th:selected="${sort == 'popular'}">Сначала популярные</option>
+                                <option value="price_asc" th:selected="${sort == 'price_asc'}">Сначала дешевле</option>
+                                <option value="price_desc" th:selected="${sort == 'price_desc'}">Сначала дороже</option>
+                                <option value="new" th:selected="${sort == 'new'}">Новинки</option>
+                                <option value="name" th:selected="${sort == 'name'}">По алфавиту</option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="active-filters" th:if="${hasFilters}">
+                    <a class="chip" th:if="${!#strings.isEmpty(q)}"
+                       th:href="@{/catalog(category=${selectedCategory != null ? selectedCategory.slug : null}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort})}">
+                        Поиск: <span th:text="${q}">палатка</span> ×
+                    </a>
+                    <a class="chip" th:if="${selectedCategory != null}"
+                       th:href="@{/catalog(q=${q}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort})}">
+                        <span th:text="${selectedCategory.name}">Автопалатки</span> ×
+                    </a>
+                    <a class="chip" th:if="${minPrice != null or maxPrice != null}"
+                       th:href="@{/catalog(q=${q}, category=${selectedCategory != null ? selectedCategory.slug : null}, inStock=${inStock}, sort=${sort})}">
+                        Цена: <span th:text="${minPrice != null ? minPrice : 0} + ' – ' + ${maxPrice != null ? maxPrice : '∞'}">0 – 100 000</span> ×
+                    </a>
+                    <a class="chip" th:if="${inStock}"
+                       th:href="@{/catalog(q=${q}, category=${selectedCategory != null ? selectedCategory.slug : null}, minPrice=${minPrice}, maxPrice=${maxPrice}, sort=${sort})}">
+                        Только в наличии ×
+                    </a>
+                </div>
+
+                <div class="product-grid product-grid--3" th:if="${!#lists.isEmpty(products)}">
+                    <th:block th:each="p : ${products}">
+                        <article th:replace="~{fragments/product :: card(${p})}"></article>
+                    </th:block>
+                </div>
+
+                <div class="empty-state" th:if="${#lists.isEmpty(products)}">
+                    <h3>Ничего не нашлось</h3>
+                    <p>Попробуйте изменить фильтры или оставьте заявку — подберём снаряжение под ваш автомобиль и задачу.</p>
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <a class="btn-x btn-ink btn-sm-x" th:href="@{/catalog}">Сбросить фильтры</a>
+                        <a class="btn-x btn-outline btn-sm-x" th:href="@{/quote}">Оставить заявку на расчёт</a>
+                    </div>
+                </div>
+
+                <nav class="pagination-x" th:if="${result.totalPages > 1}" aria-label="Страницы каталога">
+                    <a th:classappend="${result.first} ? 'is-disabled'"
+                       th:href="@{/catalog(q=${q}, category=${selectedCategory != null ? selectedCategory.slug : null}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort}, page=${result.number - 1})}"
+                       aria-label="Предыдущая страница">←</a>
+                    <th:block th:each="i : ${#numbers.sequence(0, result.totalPages - 1)}">
+                        <span th:if="${i == result.number}" class="is-active" th:text="${i + 1}">1</span>
+                        <a th:unless="${i == result.number}"
+                           th:href="@{/catalog(q=${q}, category=${selectedCategory != null ? selectedCategory.slug : null}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort}, page=${i})}"
+                           th:text="${i + 1}">2</a>
+                    </th:block>
+                    <a th:classappend="${result.last} ? 'is-disabled'"
+                       th:href="@{/catalog(q=${q}, category=${selectedCategory != null ? selectedCategory.slug : null}, minPrice=${minPrice}, maxPrice=${maxPrice}, inStock=${inStock}, sort=${sort}, page=${result.number + 1})}"
+                       aria-label="Следующая страница">→</a>
+                </nav>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

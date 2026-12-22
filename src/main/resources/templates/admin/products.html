@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Товары')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('products')}"></aside>
+
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <div class="admin-topbar">
+            <div>
+                <div class="crumb">Каталог</div>
+                <h1>Товары</h1>
+            </div>
+            <a class="btn-admin btn-admin--primary" th:href="@{/admin/products/new}">+ Добавить товар</a>
+        </div>
+
+        <div class="admin-card">
+            <form class="admin-filters" method="get" th:action="@{/admin/products}">
+                <input class="form-control" style="max-width:320px" type="search" name="q" th:value="${q}" placeholder="Поиск по названию, артикулу…">
+                <button class="btn-admin btn-admin--primary" type="submit">Найти</button>
+                <a class="btn-admin" th:href="@{/admin/products}" th:if="${!#strings.isEmpty(q)}">Сбросить</a>
+                <span class="muted ms-auto" style="font-size:.84rem">Всего товаров: <b th:text="${result.totalElements}">0</b></span>
+            </form>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(products)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Фото</th>
+                        <th>Товар</th>
+                        <th>Категория</th>
+                        <th>Цена</th>
+                        <th>Остаток</th>
+                        <th>Статус</th>
+                        <th>Обновлён</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${products}">
+                        <td>
+                            <div class="thumb">
+                                <img th:src="${p.imageUrl != null ? p.imageUrl : '/img/placeholder.svg'}" th:alt="${p.name}">
+                            </div>
+                        </td>
+                        <td>
+                            <a class="fw-bold" th:href="@{'/product/' + ${p.slug}}" target="_blank" rel="noopener" th:text="${p.name}">Товар</a>
+                            <div class="muted" style="font-size:.78rem">
+                                <span th:text="${p.slug}">slug</span>
+                                <span th:if="${p.sku != null and !#strings.isEmpty(p.sku)}" th:text="' · ' + ${p.sku}"></span>
+                            </div>
+                        </td>
+                        <td th:text="${p.category != null ? p.category.name : '—'}">Категория</td>
+                        <td class="num" th:text="${p.priceText}">0 ₽</td>
+                        <td>
+                            <span class="badge-soft badge-stock" th:if="${p.stock > 0}" th:text="${p.stock} + ' шт.'">4 шт.</span>
+                            <span class="badge-soft badge-out" th:if="${p.stock <= 0}">0 шт.</span>
+                        </td>
+                        <td>
+                            <span class="badge-soft badge-stock" th:if="${p.active}">На витрине</span>
+                            <span class="badge-soft badge-out" th:if="${!p.active}">Скрыт</span>
+                            <span class="badge-soft" th:if="${p.featured}">Хит</span>
+                        </td>
+                        <td class="muted" th:text="${p.updatedAtText}">01.01.2026</td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn-admin btn-admin--sm" th:href="@{'/admin/products/' + ${p.id} + '/edit'}">Изменить</a>
+                                <form th:action="@{'/admin/products/' + ${p.id} + '/delete'}" method="post"
+                                      th:attr="data-confirm='Удалить товар «' + ${p.name} + '»? Если он есть в заказах, товар будет скрыт с витрины.'">
+                                    <button class="btn-admin btn-admin--sm btn-admin--danger" type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-admin" th:if="${#lists.isEmpty(products)}">
+                <p class="mb-3">Товары не найдены.</p>
+                <a class="btn-admin btn-admin--primary" th:href="@{/admin/products/new}">+ Добавить первый товар</a>
+            </div>
+
+            <nav class="pagination-x" th:if="${result.totalPages > 1}" style="margin-top:20px">
+                <a th:classappend="${result.first} ? 'is-disabled'"
+                   th:href="@{/admin/products(q=${q}, page=${result.number - 1})}">←</a>
+                <th:block th:each="i : ${#numbers.sequence(0, result.totalPages - 1)}">
+                    <span th:if="${i == result.number}" class="is-active" th:text="${i + 1}">1</span>
+                    <a th:unless="${i == result.number}" th:href="@{/admin/products(q=${q}, page=${i})}" th:text="${i + 1}">2</a>
+                </th:block>
+                <a th:classappend="${result.last} ? 'is-disabled'"
+                   th:href="@{/admin/products(q=${q}, page=${result.number + 1})}">→</a>
+            </nav>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

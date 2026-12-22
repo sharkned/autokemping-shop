@@ -1,0 +1,83 @@
+spring:
+  application:
+    name: autokemping-shop
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/autokemping}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: false
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 12MB
+  web:
+    locale: ru_RU
+
+server:
+  port: ${PORT:8080}
+  error:
+    whitelabel:
+      enabled: false
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+
+app:
+  public-url: ${APP_URL:http://localhost:8080}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  admin:
+    username: ${ADMIN_USER:admin}
+    password: ${ADMIN_PASSWORD:admin123}
+  contacts:
+    brand: "АВТОКЕМПИНГ"
+    tagline: "Снаряжение для свободы"
+    phone: "+7 (383) 555-01-72"
+    phone-href: "+73835550172"
+    email: "hello@autokemping.ru"
+    city: "Новосибирск"
+    address: "ул. Фабричная, 31, склад №4"
+    work-hours: "Ежедневно 10:00 — 20:00"
+    whatsapp: "https://wa.me/73835550172"
+    telegram: "https://t.me/autokemping"
+    max: "https://max.ru/autokemping"
+    map-url: "https://yandex.ru/maps/?text=Новосибирск+Фабричная+31"
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    chat-id: ${TELEGRAM_CHAT_ID:}
+  delivery:
+    free-from: 50000
+    cdek:
+      enabled: false
+      account: ${CDEK_ACCOUNT:}
+      secure-password: ${CDEK_SECURE_PASSWORD:}
+      from-city-code: 270
+      tariff-code: 137
+    pochta:
+      enabled: true
+      base-price: 450
+      price-per-kg: 120
+  payment:
+    online:
+      enabled: false
+      provider: yookassa
+      shop-id: ${PAYMENT_SHOP_ID:}
+      secret-key: ${PAYMENT_SECRET_KEY:}
+
+logging:
+  level:
+    root: INFO
+    ru.autokemping: DEBUG

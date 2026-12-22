@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
+  <rect width="800" height="620" fill="#F2EDE2"/>
+  <circle cx="140" cy="130" r="64" fill="#E9DFC9"/>
+  <path d="M0 500c160-36 300-30 440-10s240 22 360-12v142H0V500Z" fill="#E2DCCD"/>
+  <g fill="none" stroke="#123528" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 450V360l90-56h360l90 56v90"/>
+    <path d="M200 304h360"/>
+    <path d="M130 330l-60 10"/>
+    <path d="M660 330l50-10"/>
+  </g>
+  <path d="M110 360l140-56h250l140 56-60 30H170l-60-30Z" fill="#C9663A" opacity=".85"/>
+  <g fill="none" stroke="#123528" stroke-width="7" stroke-linecap="round">
+    <path d="M150 450h60M330 450h60M510 450h60"/>
+    <path d="M90 500h620"/>
+    <path d="M280 360l-60 90M520 360l60 90"/>
+  </g>
+  <circle cx="180" cy="470" r="34" fill="#123528"/>
+  <circle cx="180" cy="470" r="14" fill="#E9DFC9"/>
+  <circle cx="600" cy="470" r="34" fill="#123528"/>
+  <circle cx="600" cy="470" r="14" fill="#E9DFC9"/>
+  <rect x="290" y="60" width="220" height="44" rx="22" fill="#123528"/>
+  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#E9DFC9" letter-spacing="2">SHADOW 270°</text>
+</svg>

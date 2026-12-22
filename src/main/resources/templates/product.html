@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product.name}, 'catalog')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('catalog')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/catalog}">Каталог</a>
+                <a th:if="${product.category != null}" th:href="@{/catalog(category=${product.category.slug})}" th:text="${product.category.name}">Автопалатки</a>
+                <span th:text="${product.name}">Товар</span>
+            </nav>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <div class="product-page">
+            <!-- Галерея -->
+            <div class="product-gallery">
+                <div class="product-main-media">
+                    <img id="productMainImage" th:src="${product.imageUrl != null ? product.imageUrl : '/img/placeholder.svg'}" th:alt="${product.name}">
+                </div>
+                <div class="product-thumbs" th:if="${product.imageUrl != null and !#lists.isEmpty(product.gallery)}">
+                    <button type="button" class="product-thumb is-active" th:attr="data-gallery-thumb=${product.imageUrl}" aria-label="Основное фото">
+                        <img th:src="${product.imageUrl}" alt="">
+                    </button>
+                    <button type="button" class="product-thumb" th:each="img : ${product.gallery}" th:attr="data-gallery-thumb=${img}" aria-label="Фото товара">
+                        <img th:src="${img}" alt="">
+                    </button>
+                </div>
+            </div>
+
+            <!-- Информация -->
+            <div class="product-info">
+                <span class="eyebrow" th:if="${product.category != null}" th:text="${product.category.name}">Автопалатки</span>
+                <h1 th:text="${product.name}">Палатка на крышу SkyCamp 2.0</h1>
+                <div class="product-meta">
+                    <span class="badge-soft badge-sale" th:if="${product.discountPercent > 0}" th:text="'Выгода ' + ${product.discountPercent} + '%'">Выгода 10%</span>
+                    <span class="badge-soft badge-stock" th:if="${product.stock > 0}" th:text="'В наличии: ' + ${product.stock} + ' шт.'">В наличии: 4 шт.</span>
+                    <span class="badge-soft badge-out" th:if="${product.stock <= 0}">Под заказ — уточните срок</span>
+                    <span class="badge-soft" th:if="${product.sku != null and !#strings.isEmpty(product.sku)}" th:text="'Артикул: ' + ${product.sku}">Артикул: AK-T-201</span>
+                </div>
+
+                <div class="product-price-row">
+                    <span class="now" th:text="${product.priceText}">289 000 ₽</span>
+                    <s class="was" th:if="${product.oldPrice != null}" th:text="${product.oldPriceText}">319 000 ₽</s>
+                </div>
+
+                <p class="lead" th:text="${product.shortDescription}">Краткое описание товара.</p>
+
+                <div class="product-buy" th:if="${product.stock > 0}">
+                    <form th:action="@{/cart/add}" method="post" data-cart-form th:attr="data-product-id=${product.id}" class="d-flex gap-3 flex-wrap align-items-center">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <input type="hidden" name="returnTo" th:value="'/product/' + ${product.slug}">
+                        <div class="qty-control" data-qty>
+                            <button type="button" data-qty-step="-1" aria-label="Уменьшить количество">−</button>
+                            <input type="number" name="quantity" value="1" min="1" th:max="${product.stock}" aria-label="Количество">
+                            <button type="button" data-qty-step="1" aria-label="Увеличить количество">+</button>
+                        </div>
+                        <button class="btn-x btn-ember" type="submit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
+                            Добавить в корзину
+                        </button>
+                    </form>
+                    <a class="btn-x btn-outline" th:href="@{/quote(product=${product.id})}">Заказать расчёт</a>
+                </div>
+                <div class="product-buy" th:if="${product.stock <= 0}">
+                    <a class="btn-x btn-ember" th:href="@{/quote(product=${product.id})}">Оставить заявку на поставку</a>
+                    <a class="btn-x btn-outline" th:href="@{/catalog}">Вернуться в каталог</a>
+                </div>
+
+                <div class="product-extra">
+                    <div class="product-extra-item">
+                        <strong>Доставка</strong>
+                        <span>Рассчитывается при оформлении: самовывоз, курьер, СДЭК, Почта России</span>
+                    </div>
+                    <div class="product-extra-item">
+                        <strong>Проверка</strong>
+                        <span>Комплектность и фото товара до отправки</span>
+                    </div>
+                    <div class="product-extra-item">
+                        <strong>Оплата</strong>
+                        <span>При получении или по счёту</span>
+                    </div>
+                </div>
+
+                <div class="product-section" th:if="${product.description != null and !#strings.isEmpty(product.description)}">
+                    <h2>Описание</h2>
+                    <p class="product-description" th:text="${product.description}">Подробное описание товара.</p>
+                </div>
+
+                <div class="product-section">
+                    <h2>Характеристики</h2>
+                    <dl class="spec-list mb-0">
+                        <div th:if="${product.sku != null and !#strings.isEmpty(product.sku)}">
+                            <dt>Артикул</dt><dd th:text="${product.sku}">AK-T-201</dd>
+                        </div>
+                        <div th:if="${product.category != null}">
+                            <dt>Категория</dt><dd th:text="${product.category.name}">Автопалатки</dd>
+                        </div>
+                        <div>
+                            <dt>Наличие</dt>
+                            <dd th:text="${product.stock > 0 ? product.stock + ' шт. на складе' : 'Под заказ'}">4 шт. на складе</dd>
+                        </div>
+                        <div>
+                            <dt>Цена</dt><dd th:text="${product.priceText}">289 000 ₽</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Похожие товары -->
+        <section class="section section--tight" th:if="${!#lists.isEmpty(related)}">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Из той же категории</span>
+                    <h2 class="display-sm">Похожие товары</h2>
+                </div>
+                <a class="link-arrow" th:if="${product.category != null}" th:href="@{/catalog(category=${product.category.slug})}">Все товары категории</a>
+            </div>
+            <div class="product-grid">
+                <th:block th:each="p : ${related}">
+                    <article th:replace="~{fragments/product :: card(${p})}"></article>
+                </th:block>
+            </div>
+        </section>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Корзина', 'cart')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('cart')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <span>Корзина</span>
+            </nav>
+            <span class="eyebrow">Ваш заказ</span>
+            <h1 class="display-sm mt-2">Корзина</h1>
+            <p class="lead">Проверьте состав заказа и количество. Стоимость доставки рассчитается на следующем шаге.</p>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <!-- Пустая корзина -->
+        <div class="empty-state" th:if="${cartView.empty}" style="margin-bottom:72px">
+            <h3>Корзина пока пуста</h3>
+            <p>Загляните в каталог — там автопалатки, маркизы, кемпинговые кухни и всё для автономного лагеря.</p>
+            <a class="btn-x btn-ink" th:href="@{/catalog}">Перейти в каталог</a>
+        </div>
+
+        <div class="cart-layout" th:if="${!cartView.empty}">
+            <!-- Позиции -->
+            <div>
+                <div class="cart-list">
+                    <div class="cart-line" th:each="line : ${cartView.lines}">
+                        <a class="cart-line-media" th:href="@{'/product/' + ${line.slug}}">
+                            <img th:src="${line.imageUrl != null ? line.imageUrl : '/img/placeholder.svg'}" th:alt="${line.name}">
+                        </a>
+                        <div class="cart-line-info">
+                            <h3><a th:href="@{'/product/' + ${line.slug}}" th:text="${line.name}">Товар</a></h3>
+                            <span class="unit" th:text="${line.priceText} + ' за шт.'">289 000 ₽ за шт.</span>
+                            <div class="cart-line-controls">
+                                <div class="qty-control">
+                                    <form method="post" th:action="@{/cart/update}">
+                                        <input type="hidden" name="productId" th:value="${line.productId}">
+                                        <input type="hidden" name="quantity" th:value="${line.quantity - 1}">
+                                        <button type="submit" aria-label="Уменьшить количество">−</button>
+                                    </form>
+                                    <form method="post" th:action="@{/cart/update}">
+                                        <input type="hidden" name="productId" th:value="${line.productId}">
+                                        <input type="number" name="quantity" th:value="${line.quantity}" min="1"
+                                               th:max="${line.stock}" onchange="this.form.submit()" aria-label="Количество">
+                                    </form>
+                                    <form method="post" th:action="@{/cart/update}">
+                                        <input type="hidden" name="productId" th:value="${line.productId}">
+                                        <input type="hidden" name="quantity" th:value="${line.quantity + 1}">
+                                        <button type="submit" aria-label="Увеличить количество" th:disabled="${line.quantity >= line.stock}">+</button>
+                                    </form>
+                                </div>
+                                <form method="post" th:action="@{/cart/remove}">
+                                    <input type="hidden" name="productId" th:value="${line.productId}">
+                                    <button class="link-danger" type="submit">Удалить</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="cart-line-total">
+                            <strong th:text="${line.lineTotalText}">289 000 ₽</strong>
+                            <span class="stock-note" th:if="${line.stock <= 0}">Нет в наличии — оформить нельзя</span>
+                            <span class="stock-note" th:if="${line.stock > 0 and line.quantity >= line.stock}" th:text="'В наличии ' + ${line.stock} + ' шт.'">В наличии 4 шт.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+                    <a class="btn-x btn-outline btn-sm-x" th:href="@{/catalog}">← Продолжить покупки</a>
+                    <form method="post" th:action="@{/cart/clear}" data-confirm="Очистить корзину полностью?">
+                        <button class="link-danger" type="submit">Очистить корзину</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Итого -->
+            <aside class="summary-card">
+                <h3>Ваш заказ</h3>
+                <div class="summary-row">
+                    <span>Товары (<span th:text="${cartView.totalUnits}">1</span> шт.)</span>
+                    <strong th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Доставка</span>
+                    <span>рассчитывается при оформлении</span>
+                </div>
+                <div class="summary-total">
+                    <span>Итого</span>
+                    <strong th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                </div>
+                <a class="btn-x btn-ember btn-block" th:href="@{/checkout}" th:if="${#lists.isEmpty(cartView.lines.?[stock <= 0])}">Перейти к оформлению</a>
+                <button class="btn-x btn-ember btn-block" type="button" disabled th:if="${!#lists.isEmpty(cartView.lines.?[stock <= 0])}">Есть товары не в наличии</button>
+                <p class="summary-note">
+                    Бесплатная доставка курьером по Новосибирску при заказе от <span th:text="${freeDeliveryFrom}">50 000 ₽</span>.
+                    Оплата при получении или по счёту — менеджер подтвердит заказ по телефону.
+                </p>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

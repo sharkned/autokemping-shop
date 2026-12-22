@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Главная', 'home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('home')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container-xl">
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <div class="hero-topline">
+                        <span class="hero-pill"><b>Новосибирск</b> · доставка по России</span>
+                        <span class="hero-pill">Подбор под ваш автомобиль</span>
+                    </div>
+                    <h1>Дальше от города.<br><em>Ближе к себе.</em></h1>
+                    <p class="hero-lead">
+                        Собираем лагерь на колёсах: автопалатки, маркизы, выдвижные кухни и крепления.
+                        Подбираем комплект под ваш автомобиль, проверяем совместимость и привозим в ваш город.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn-x btn-ember" th:href="@{/catalog}">
+                            Перейти в каталог
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                        <a class="btn-x btn-light" th:href="@{/checkout}">Оформить заказ</a>
+                        <a class="btn-x btn-outline-light" th:href="@{/quote}">Рассчитать стоимость</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <strong th:text="${productCount} + '+'">12+</strong>
+                            <span>позиций снаряжения в каталоге</span>
+                        </div>
+                        <div class="hero-stat">
+                            <strong th:text="${categoryCount}">5</strong>
+                            <span>направлений: от палаток до кухни</span>
+                        </div>
+                        <div class="hero-stat">
+                            <strong th:text="'от ' + ${freeDeliveryFrom}">от 50 000 ₽</strong>
+                            <span>бесплатная доставка курьером по городу</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-frame">
+                        <img th:src="@{/img/hero-camp.svg}" alt="Лагерь на колёсах: автопалатка и маркиза у внедорожника">
+                        <span class="hero-badge">Сезон 2026</span>
+                    </div>
+                    <div class="hero-card">
+                        <span class="hero-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </span>
+                        <span>
+                            <strong>Проверка совместимости</strong>
+                            <span>Подбираем крепления и размеры под конкретную модель авто</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <span>Автопалатки</span><span>Маркизы и навесы</span><span>Кемпинговая кухня</span><span>Крепления и багаж</span><span>Энергия и вода</span><span>Доставка по России</span>
+            <span>Автопалатки</span><span>Маркизы и навесы</span><span>Кемпинговая кухня</span><span>Крепления и багаж</span><span>Энергия и вода</span><span>Доставка по России</span>
+        </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <section class="section" id="categories">
+        <div class="container-xl">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">01 / Каталог</span>
+                    <h2 class="display-sm">Всё для жизни<br>за пределами асфальта.</h2>
+                </div>
+                <p>От первого выезда на выходные до большой экспедиции. Выберите направление, с которого начнётся ваш комплект.</p>
+            </div>
+            <div class="cat-grid">
+                <a class="cat-card" th:each="cat, iter : ${categories}" th:href="@{/catalog(category=${cat.slug})}">
+                    <span class="cat-index" th:text="${#numbers.formatInteger(iter.index + 1, 2)}">01</span>
+                    <h3 th:text="${cat.name}">Автопалатки</h3>
+                    <p th:text="${cat.description}">Описание категории</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- POPULAR PRODUCTS -->
+    <section class="section section--paper" id="popular">
+        <div class="container-xl">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">02 / Выбор покупателей</span>
+                    <h2 class="display-sm">Популярные товары</h2>
+                </div>
+                <a class="link-arrow" th:href="@{/catalog}">Смотреть весь каталог</a>
+            </div>
+            <div class="product-grid">
+                <th:block th:each="p : ${featured}">
+                    <article th:replace="~{fragments/product :: card(${p})}"></article>
+                </th:block>
+            </div>
+            <div class="text-center mt-4" th:if="${#lists.isEmpty(featured)}">
+                <p class="muted">Каталог наполняется. Загляните чуть позже или оставьте заявку на подбор.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D CONSTRUCTOR PROMO -->
+    <section class="section section--tight">
+        <div class="container-xl">
+            <div class="constructor-promo">
+                <div>
+                    <span class="eyebrow" style="color:#F0B48F">3D-конфигуратор</span>
+                    <h2 class="mt-2">Примерьте лагерь<br>на свой автомобиль</h2>
+                    <p>Соберите палатку, маркизу и кухню на интерактивной 3D-модели: видно, как всё встанет на крышу и в багажник, а стоимость пересчитывается на лету.</p>
+                    <div class="constructor-promo-actions">
+                        <a class="btn-x btn-ember" th:href="@{/constructor}">Открыть 3D-конфигуратор</a>
+                        <a class="btn-x btn-outline-light" th:href="@{/quote}">Заявка на расчёт</a>
+                    </div>
+                </div>
+                <div class="constructor-promo-visual" aria-hidden="true">
+                    <span class="promo-3d-badge">3D</span>
+                    <div class="promo-tags">
+                        <span>Кроссовер</span><span>Внедорожник</span><span>Универсал</span>
+                        <span>Палатка на крышу</span><span>Маркиза 270°</span><span>Выдвижная кухня</span><span>Платформа</span>
+                    </div>
+                    <svg class="promo-car" viewBox="0 0 420 190" fill="none">
+                        <path d="M22 150c0-10 8-17 20-19l44-8 36-30c8-7 18-10 30-10h98c14 0 26 5 36 14l30 28 44 8c16 3 24 9 24 19v10c0 6-4 9-10 9h-30" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M126 122 158 88h64v34h-96ZM236 88h40l26 34h-66V88Z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linejoin="round"/>
+                        <circle cx="126" cy="160" r="24" stroke="rgba(255,255,255,.85)" stroke-width="4"/><circle cx="126" cy="160" r="9" stroke="rgba(255,255,255,.5)" stroke-width="3"/>
+                        <circle cx="320" cy="160" r="24" stroke="rgba(255,255,255,.85)" stroke-width="4"/><circle cx="320" cy="160" r="9" stroke="rgba(255,255,255,.5)" stroke-width="3"/>
+                        <path d="M148 88 168 34h112l12 54" stroke="#F0B48F" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M168 34h112l20 22H156l12-22Z" fill="#C9663A" stroke="#F0B48F" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M156 56v32M268 56v32" stroke="#F0B48F" stroke-width="3" stroke-dasharray="4 5"/>
+                        <path d="M330 106h58l14 18" stroke="#F0B48F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADVANTAGES -->
+    <section class="section" id="advantages">
+        <div class="container-xl">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">03 / Почему мы</span>
+                    <h2 class="display-sm">Снаряжение без сюрпризов</h2>
+                </div>
+                <p>Отдельная вещь должна работать с вашим автомобилем и остальным оборудованием. Поэтому сначала — задача и размеры, потом — спецификация и стоимость.</p>
+            </div>
+            <div class="feature-grid">
+                <div class="feature">
+                    <span class="feature-num">01</span>
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 16V9l5-3 4 3h5l4 4v3h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
+                    </span>
+                    <h3>Подбор под автомобиль</h3>
+                    <p>Учитываем модель, рейлинги, тип кузова и нагрузку. Подскажем, что встанет без переделок.</p>
+                </div>
+                <div class="feature">
+                    <span class="feature-num">02</span>
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16v10H4z"/><path d="m4 7 3-3h10l3 3"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
+                    <h3>Проверка перед отправкой</h3>
+                    <p>Комплектуем заказ, проверяем комплектность и присылаем фото до упаковки.</p>
+                </div>
+                <div class="feature">
+                    <span class="feature-num">03</span>
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18"/><path d="M17 7.5c0-1.7-2.2-2.5-5-2.5s-5 1-5 3 2 2.6 5 3 5 1.3 5 3-2.2 3-5 3-5-.8-5-2.5"/></svg>
+                    </span>
+                    <h3>Прозрачная смета</h3>
+                    <p>Цена товара, доставка и итог — сразу в корзине. Без скрытых доплат при получении.</p>
+                </div>
+                <div class="feature">
+                    <span class="feature-num">04</span>
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                    </span>
+                    <h3>Доставка по России</h3>
+                    <p>Самовывоз в Новосибирске, курьер по городу, СДЭК и Почта России — выбирайте удобный способ.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DELIVERY & PAYMENT -->
+    <section class="section section--paper" id="delivery">
+        <div class="container-xl">
+            <div class="delivery-split">
+                <div>
+                    <span class="eyebrow">04 / Доставка и оплата</span>
+                    <h2 class="display-sm mt-2">От заказа до лагеря —<br>четыре шага</h2>
+                    <div class="step-list mt-4">
+                        <div class="step-item">
+                            <span class="step-num">01</span>
+                            <div>
+                                <h3>Оформляете заказ</h3>
+                                <p>Добавьте товары в корзину и укажите контакты. Итоговая стоимость с доставкой считается сразу.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <span class="step-num">02</span>
+                            <div>
+                                <h3>Подтверждаем наличие</h3>
+                                <p>Менеджер связывается в течение рабочего дня, уточняет комплектацию и способ получения.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <span class="step-num">03</span>
+                            <div>
+                                <h3>Собираем и упаковываем</h3>
+                                <p>Проверяем товар, делаем фото и передаём в выбранную службу доставки или готовим к самовывозу.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <span class="step-num">04</span>
+                            <div>
+                                <h3>Получаете заказ</h3>
+                                <p>Оплата при получении или по счёту. Онлайн-оплата картой подключается в ближайшее время.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h3>Доставляем удобным способом</h3>
+                    <p>Стоимость доставки рассчитывается при оформлении заказа. Для крупногабаритных позиций менеджер подтверждает расчёт отдельно.</p>
+                    <ul class="info-list">
+                        <li>Самовывоз со склада в Новосибирске — бесплатно</li>
+                        <li>Курьер по городу — 490 ₽, бесплатно от <span th:text="${freeDeliveryFrom}">50 000 ₽</span></li>
+                        <li>СДЭК и Почта России — по тарифу перевозчика</li>
+                        <li>Оплата при получении или по счёту</li>
+                    </ul>
+                    <div class="provider-chips">
+                        <span th:each="provider : ${deliveryProviders}" th:text="${provider.title}">Самовывоз</span>
+                    </div>
+                    <a class="btn-x btn-light btn-sm-x" th:href="@{/delivery}">Подробнее о доставке и оплате</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section section--tight">
+        <div class="container-xl">
+            <div class="cta-band">
+                <div>
+                    <span class="eyebrow" style="color:#F0B48F">05 / Индивидуальный расчёт</span>
+                    <h2 class="mt-2">Не нашли нужное?<br>Подберём и рассчитаем.</h2>
+                    <p>Оставьте заявку: укажите товар, количество и задачу. Менеджер подготовит предложение с учётом доставки в ваш город.</p>
+                </div>
+                <div class="cta-actions">
+                    <a class="btn-x btn-ember" th:href="@{/quote}">Оставить заявку на расчёт</a>
+                    <a class="btn-x btn-outline-light" th:href="@{'tel:' + ${contacts.phoneHref}}">Позвонить менеджеру</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="section" id="contacts">
+        <div class="container-xl">
+            <div class="contact-grid">
+                <div>
+                    <span class="eyebrow">06 / Контакты</span>
+                    <h2 class="display-sm mt-2">На связи в удобном<br>для вас мессенджере</h2>
+                    <p class="lead mt-3">Поможем выбрать, проверим совместимость и расскажем о сроках. Отвечаем ежедневно с 10:00 до 20:00.</p>
+                    <div class="contact-list">
+                        <div class="contact-row">
+                            <span>Телефон</span>
+                            <a th:href="@{'tel:' + ${contacts.phoneHref}}" th:text="${contacts.phone}">+7 (383) 555-01-72</a>
+                        </div>
+                        <div class="contact-row">
+                            <span>E-mail</span>
+                            <a th:href="@{'mailto:' + ${contacts.email}}" th:text="${contacts.email}">hello@autokemping.ru</a>
+                        </div>
+                        <div class="contact-row">
+                            <span>Адрес склада</span>
+                            <strong th:text="${contacts.city} + ', ' + ${contacts.address}">Новосибирск, ул. Фабричная, 31</strong>
+                        </div>
+                        <div class="contact-row">
+                            <span>Режим работы</span>
+                            <strong th:text="${contacts.workHours}">Ежедневно 10:00 — 20:00</strong>
+                        </div>
+                    </div>
+                    <div class="messenger-cards">
+                        <a class="messenger-card messenger-card--wa" th:if="${!#strings.isEmpty(contacts.whatsapp)}" th:href="${contacts.whatsapp}" target="_blank" rel="noopener">
+                            <span class="dot"></span><strong>WhatsApp</strong><span>Написать менеджеру</span>
+                        </a>
+                        <a class="messenger-card messenger-card--tg" th:if="${!#strings.isEmpty(contacts.telegram)}" th:href="${contacts.telegram}" target="_blank" rel="noopener">
+                            <span class="dot"></span><strong>Telegram</strong><span>Каталог и новости</span>
+                        </a>
+                        <a class="messenger-card messenger-card--max" th:if="${!#strings.isEmpty(contacts.max)}" th:href="${contacts.max}" target="_blank" rel="noopener">
+                            <span class="dot"></span><strong>MAX</strong><span>Связь с продавцом</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="map-card">
+                    <div>
+                        <span class="eyebrow" style="color:#F0B48F">Склад в Новосибирске</span>
+                        <h3 class="mt-2">Приезжайте посмотреть<br>снаряжение вживую</h3>
+                        <p>Перед визитом позвоните — подготовим нужные позиции к осмотру и покажем варианты установки.</p>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <a class="btn-x btn-light btn-sm-x" th:if="${!#strings.isEmpty(contacts.mapUrl)}" th:href="${contacts.mapUrl}" target="_blank" rel="noopener">Открыть на карте</a>
+                        <a class="btn-x btn-outline-light btn-sm-x" th:href="@{/quote}">Оставить заявку</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

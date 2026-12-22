@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
+  <rect width="800" height="620" fill="#F2EDE2"/>
+  <circle cx="640" cy="120" r="70" fill="#E9DFC9"/>
+  <path d="M0 520c120-40 240-44 400-18s280 26 400-8v126H0V520Z" fill="#E2DCCD"/>
+  <g fill="none" stroke="#123528" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M170 440V300l150-90 150 90v140"/>
+    <path d="M320 440V250"/>
+    <path d="M170 300h300"/>
+    <path d="M470 440h160V330l-80-46-80 46"/>
+    <path d="M550 440V284"/>
+  </g>
+  <path d="M205 440l95-130 95 130H205Z" fill="#C9663A" opacity=".9"/>
+  <path d="M295 440l45-70 45 70H295Z" fill="#123528"/>
+  <g fill="none" stroke="#123528" stroke-width="7" stroke-linecap="round">
+    <path d="M110 470h580"/>
+    <path d="M90 520h620"/>
+  </g>
+  <g fill="#52705A">
+    <path d="M70 470l28-52 28 52H70Z"/>
+    <path d="M650 470l26-46 26 46h-52Z"/>
+  </g>
+  <rect x="290" y="60" width="220" height="44" rx="22" fill="#123528"/>
+  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#E9DFC9" letter-spacing="2">SKYLINE CAMP</text>
+</svg>

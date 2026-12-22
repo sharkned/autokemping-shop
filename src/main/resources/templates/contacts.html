@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Контакты', 'contacts')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('contacts')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <span>Контакты</span>
+            </nav>
+            <span class="eyebrow">Связь с продавцом</span>
+            <h1 class="display-sm mt-2">Контакты</h1>
+            <p class="lead">Поможем подобрать снаряжение под ваш автомобиль и маршрут. Звоните, пишите в мессенджеры или оставьте заявку — ответим в рабочее время.</p>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <div class="contacts-layout">
+            <div>
+                <div class="contact-list" style="margin-top:0">
+                    <div class="contact-row">
+                        <span>Телефон</span>
+                        <a th:href="@{'tel:' + ${contacts.phoneHref}}" th:text="${contacts.phone}">+7 (383) 555-01-72</a>
+                    </div>
+                    <div class="contact-row">
+                        <span>E-mail</span>
+                        <a th:href="@{'mailto:' + ${contacts.email}}" th:text="${contacts.email}">hello@autokemping.ru</a>
+                    </div>
+                    <div class="contact-row">
+                        <span>Адрес склада</span>
+                        <strong th:text="${contacts.city} + ', ' + ${contacts.address}">Новосибирск, ул. Фабричная, 31</strong>
+                    </div>
+                    <div class="contact-row">
+                        <span>Режим работы</span>
+                        <strong th:text="${contacts.workHours}">Ежедневно 10:00 — 20:00</strong>
+                    </div>
+                </div>
+
+                <h2 class="display-sm mt-5" style="font-size:1.4rem">Мессенджеры</h2>
+                <p class="muted mt-2">Пришлите фото автомобиля и расскажите о поездке — подберём комплект и проверим совместимость.</p>
+                <div class="messenger-cards">
+                    <a class="messenger-card messenger-card--wa" th:if="${!#strings.isEmpty(contacts.whatsapp)}" th:href="${contacts.whatsapp}" target="_blank" rel="noopener">
+                        <span class="dot"></span><strong>WhatsApp</strong><span>Написать менеджеру</span>
+                    </a>
+                    <a class="messenger-card messenger-card--tg" th:if="${!#strings.isEmpty(contacts.telegram)}" th:href="${contacts.telegram}" target="_blank" rel="noopener">
+                        <span class="dot"></span><strong>Telegram</strong><span>Каталог и новости</span>
+                    </a>
+                    <a class="messenger-card messenger-card--max" th:if="${!#strings.isEmpty(contacts.max)}" th:href="${contacts.max}" target="_blank" rel="noopener">
+                        <span class="dot"></span><strong>MAX</strong><span>Связь с продавцом</span>
+                    </a>
+                </div>
+
+                <div class="checkout-card mt-4">
+                    <h2>Для покупателей и партнёров</h2>
+                    <p class="muted" style="font-size:.92rem;line-height:1.65">
+                        Работаем с частными покупателями и компаниями. Для юридических лиц доступна оплата по счёту и закрывающие документы.
+                        Оптовые запросы и индивидуальные комплекты — через форму расчёта стоимости.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="btn-x btn-ember btn-sm-x" th:href="@{/quote}">Оставить заявку на расчёт</a>
+                        <a class="btn-x btn-outline btn-sm-x" th:href="@{/catalog}">Перейти в каталог</a>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="map-card" style="min-height:380px">
+                    <div>
+                        <span class="eyebrow" style="color:#F0B48F">Склад «Автокемпинг»</span>
+                        <h3 class="mt-2">Новосибирск,<br><span th:text="${contacts.address}">ул. Фабричная, 31</span></h3>
+                        <p>Приезжайте посмотреть снаряжение вживую. Перед визитом позвоните — подготовим нужные позиции к осмотру.</p>
+                    </div>
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <a class="btn-x btn-light btn-sm-x" th:if="${!#strings.isEmpty(contacts.mapUrl)}" th:href="${contacts.mapUrl}" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>
+                        <a class="btn-x btn-outline-light btn-sm-x" th:href="@{'tel:' + ${contacts.phoneHref}}">Позвонить</a>
+                    </div>
+                </div>
+
+                <div class="checkout-card mt-3">
+                    <h2>Реквизиты и оферта</h2>
+                    <p class="muted" style="font-size:.9rem;line-height:1.65">
+                        Информация на сайте носит справочный характер и не является публичной офертой.
+                        Актуальные цены, наличие и сроки поставки подтверждает менеджер при обработке заказа.
+                        Персональные данные используются только для связи по заявке и оформления доставки.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

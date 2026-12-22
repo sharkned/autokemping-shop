@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Заявка на расчёт', 'quote')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('quote')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <span>Расчёт стоимости</span>
+            </nav>
+            <span class="eyebrow">Индивидуальный расчёт</span>
+            <h1 class="display-sm mt-2">Заявка на расчёт стоимости</h1>
+            <p class="lead">Укажите товар, количество и контакты — менеджер подготовит предложение с учётом доставки в ваш город и свяжется с вами.</p>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <div class="quote-layout">
+            <div class="quote-form-card">
+                <div class="alert-x alert-x--ok" th:if="${quoteSent}">
+                    Заявка отправлена! Менеджер свяжется с вами в рабочее время. Если вопрос срочный — позвоните нам.
+                </div>
+                <form th:action="@{/quote}" method="post" th:object="${form}" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="quoteProduct">Интересующий товар</label>
+                        <select class="form-select" th:field="*{productId}" data-quote-select>
+                            <option value="">Подбор комплекта / другой товар</option>
+                            <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name} + ' — ' + ${p.priceText}">Товар</option>
+                        </select>
+                        <div class="form-text">Выберите позицию из каталога или укажите свой вариант ниже.</div>
+                    </div>
+
+                    <div class="mb-3" id="quoteProductNameField">
+                        <label class="form-label" for="quoteProductName">Название товара или задачи</label>
+                        <input class="form-control" id="quoteProductName" type="text" th:field="*{productName}"
+                               th:classappend="${#fields.hasErrors('productName')} ? 'is-invalid'"
+                               placeholder="Например: маркиза 270° на Prado 150 или подбор комплекта на Ниву">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('productName')}" th:errors="*{productName}">Слишком длинное название</div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="quantity">Количество *</label>
+                            <input class="form-control" id="quantity" type="number" min="1" max="999" th:field="*{quantity}"
+                                   th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">От 1 до 999</div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="name">Ваше имя *</label>
+                            <input class="form-control" id="name" type="text" th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   placeholder="Как к вам обращаться" autocomplete="name">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Укажите имя</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label" for="quotePhone">Телефон *</label>
+                        <input class="form-control" id="quotePhone" type="tel" th:field="*{phone}"
+                               th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                               placeholder="+7 (999) 123-45-67" autocomplete="tel">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Укажите телефон</div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label" for="quoteComment">Комментарий</label>
+                        <textarea class="form-control" id="quoteComment" th:field="*{comment}"
+                                  th:classappend="${#fields.hasErrors('comment')} ? 'is-invalid'"
+                                  placeholder="Марка и модель автомобиля, город доставки, желаемые сроки, вопросы по установке…"></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}">Слишком длинный комментарий</div>
+                    </div>
+
+                    <div class="consent-row mt-3">
+                        <input class="form-check-input mt-1" type="checkbox" id="quoteConsent" th:field="*{consent}"
+                               th:classappend="${#fields.hasErrors('consent')} ? 'is-invalid'">
+                        <label class="form-check-label" for="quoteConsent">Согласен на обработку персональных данных для ответа на заявку.</label>
+                    </div>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('consent')}" th:errors="*{consent}">Нужно согласие</div>
+
+                    <button class="btn-x btn-ember btn-block mt-4" type="submit">Отправить заявку менеджеру</button>
+                    <p class="summary-note">Обычно отвечаем в течение 15 минут в рабочее время (ежедневно 10:00 — 20:00).</p>
+                </form>
+            </div>
+
+            <aside class="quote-side">
+                <div class="info-card">
+                    <h3>Что входит в расчёт</h3>
+                    <p>Готовим смету так, чтобы итог не изменился при получении.</p>
+                    <ul class="info-list">
+                        <li>Стоимость товара и комплектующих</li>
+                        <li>Проверка совместимости с вашим автомобилем</li>
+                        <li>Доставка до города или пункта выдачи</li>
+                        <li>Сроки поставки, если позиции нет на складе</li>
+                    </ul>
+                    <div class="provider-chips">
+                        <a class="chip" style="background:transparent;border-color:rgba(255,255,255,.25);color:#fff" th:if="${!#strings.isEmpty(contacts.whatsapp)}" th:href="${contacts.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
+                        <a class="chip" style="background:transparent;border-color:rgba(255,255,255,.25);color:#fff" th:if="${!#strings.isEmpty(contacts.telegram)}" th:href="${contacts.telegram}" target="_blank" rel="noopener">Telegram</a>
+                        <a class="chip" style="background:transparent;border-color:rgba(255,255,255,.25);color:#fff" th:if="${!#strings.isEmpty(contacts.max)}" th:href="${contacts.max}" target="_blank" rel="noopener">MAX</a>
+                    </div>
+                </div>
+
+                <div class="checkout-card mt-3">
+                    <h2>Как это работает</h2>
+                    <div class="quote-benefits">
+                        <div class="quote-benefit">
+                            <span class="quote-benefit-num">1</span>
+                            <div><strong>Вы оставляете заявку</strong><span>Товар, количество и контакты — этого достаточно.</span></div>
+                        </div>
+                        <div class="quote-benefit">
+                            <span class="quote-benefit-num">2</span>
+                            <div><strong>Мы считаем и уточняем</strong><span>Проверяем наличие, совместимость и стоимость доставки.</span></div>
+                        </div>
+                        <div class="quote-benefit">
+                            <span class="quote-benefit-num">3</span>
+                            <div><strong>Вы получаете предложение</strong><span>Согласовываем состав, сроки и оформляем заказ.</span></div>
+                        </div>
+                    </div>
+                    <p class="summary-note">Или позвоните нам: <a th:href="@{'tel:' + ${contacts.phoneHref}}" th:text="${contacts.phone}">+7 (383) 555-01-72</a></p>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

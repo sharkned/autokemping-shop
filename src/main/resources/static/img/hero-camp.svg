@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E2A20"/>
+      <stop offset=".55" stop-color="#1B4A37"/>
+      <stop offset="1" stop-color="#123528"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F5340"/>
+      <stop offset="1" stop-color="#0C241B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#F0B48F" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#F0B48F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1000" height="1080" fill="url(#sky)"/>
+
+  <!-- Звёзды -->
+  <g fill="#E9DFC9" opacity=".8">
+    <circle cx="120" cy="120" r="2.4"/><circle cx="240" cy="70" r="1.8"/><circle cx="360" cy="150" r="2"/>
+    <circle cx="520" cy="90" r="2.6"/><circle cx="680" cy="140" r="1.8"/><circle cx="820" cy="80" r="2.2"/>
+    <circle cx="900" cy="200" r="1.6"/><circle cx="70" cy="260" r="1.8"/><circle cx="600" cy="220" r="1.6"/>
+    <circle cx="450" cy="40" r="1.6"/><circle cx="770" cy="260" r="1.8"/><circle cx="180" cy="200" r="1.6"/>
+  </g>
+
+  <!-- Луна -->
+  <circle cx="810" cy="190" r="150" fill="url(#glow)"/>
+  <circle cx="810" cy="190" r="54" fill="#E9DFC9"/>
+  <circle cx="790" cy="178" r="10" fill="#D8CBAE" opacity=".6"/>
+  <circle cx="828" cy="205" r="7" fill="#D8CBAE" opacity=".6"/>
+
+  <!-- Дальние горы -->
+  <path d="M0 560 150 380l120 130 150-190 170 210 140-150 270 250v100H0V560Z" fill="#16412F"/>
+  <path d="M0 620 180 470l140 130 160-140 200 170 150-90 170 140v120H0V620Z" fill="#1E4C38"/>
+
+  <!-- Лес на горизонте -->
+  <g fill="#123528">
+    <path d="M0 660l40-70 40 70 30-50 30 50 40-80 45 80 35-56 35 56 40-70 40 70v40H0v-40Z"/>
+    <path d="M620 660l36-64 36 64 34-56 34 56 40-76 44 76 36-58 36 58 40-66 44 66v40H620v-40Z"/>
+  </g>
+
+  <!-- Земля -->
+  <path d="M0 690c180-30 360-36 540-14s300 22 460-6v410H0V690Z" fill="url(#ground)"/>
+
+  <!-- Внедорожник -->
+  <g>
+    <ellipse cx="520" cy="838" rx="360" ry="30" fill="#071711" opacity=".55"/>
+    <path d="M160 790V706c0-14 10-24 24-24h80l44-74c10-16 26-26 46-26h260c20 0 38 10 48 26l40 66h58c22 0 40 18 40 40v76c0 12-10 22-22 22H182c-12 0-22-10-22-22Z" fill="#E9DFC9"/>
+    <path d="M160 790v-22c0-12 10-22 22-22h618c12 0 22 10 22 22v22c0 12-10 22-22 22H182c-12 0-22-10-22-22Z" fill="#CFC4A9"/>
+    <path d="M318 676h126v90H284l34-90Z" fill="#123528"/>
+    <path d="M462 676h92c10 0 18 4 24 12l40 66v12H462v-90Z" fill="#123528"/>
+    <rect x="326" y="686" width="108" height="68" rx="8" fill="#2C6049" opacity=".85"/>
+    <rect x="472" y="686" width="118" height="68" rx="8" fill="#2C6049" opacity=".85"/>
+    <circle cx="300" cy="812" r="54" fill="#0B1F17"/>
+    <circle cx="300" cy="812" r="26" fill="#CFC4A9"/>
+    <circle cx="668" cy="812" r="54" fill="#0B1F17"/>
+    <circle cx="668" cy="812" r="26" fill="#CFC4A9"/>
+    <rect x="180" y="742" width="34" height="14" rx="7" fill="#F0B48F"/>
+    <rect x="790" y="742" width="24" height="14" rx="7" fill="#C9663A"/>
+    <rect x="214" y="640" width="620" height="12" rx="6" fill="#123528"/>
+  </g>
+
+  <!-- Палатка на крыше -->
+  <g>
+    <path d="M260 640V520c0-10 8-18 18-18h30c10 0 18 8 18 18v120H260Z" fill="#B9AE93"/>
+    <path d="M660 640V520c0-10 8-18 18-18h30c10 0 18 8 18 18v120h-66Z" fill="#B9AE93"/>
+    <path d="M300 500l250-150 250 150H300Z" fill="#E9DFC9"/>
+    <path d="M300 500l250-150 250 150v18H300v-18Z" fill="#C9663A"/>
+    <path d="M440 518V404c0-8 6-14 14-14h192c8 0 14 6 14 14v114H440Z" fill="#123528"/>
+    <path d="M440 518V404c0-8 6-14 14-14h70v128h-84Z" fill="#1E4C38"/>
+    <rect x="548" y="424" width="86" height="62" rx="8" fill="#F0B48F" opacity=".88"/>
+    <path d="M591 424v62M548 455h86" stroke="#123528" stroke-width="5"/>
+    <path d="M300 500h500" stroke="#123528" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Маркиза -->
+  <g>
+    <path d="M790 620l-180-74h140l60 74h-20Z" fill="#C9663A"/>
+    <path d="M790 620l-180-74v22l160 66 20-14Z" fill="#A8512A"/>
+    <path d="M810 620v112" stroke="#E9DFC9" stroke-width="7" stroke-linecap="round"/>
+    <path d="M640 566v96" stroke="#E9DFC9" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Стол и лагерь под маркизой -->
+  <g>
+    <path d="M690 760h180v12H690z" fill="#E9DFC9"/>
+    <path d="M710 772v54M850 772v54" stroke="#E9DFC9" stroke-width="8" stroke-linecap="round"/>
+    <rect x="742" y="716" width="34" height="44" rx="6" fill="#C9663A"/>
+    <rect x="800" y="732" width="44" height="28" rx="6" fill="#52705A"/>
+  </g>
+
+  <!-- Фонарь -->
+  <g>
+    <path d="M700 600v40" stroke="#123528" stroke-width="4"/>
+    <rect x="686" y="640" width="28" height="40" rx="8" fill="#F0B48F"/>
+    <circle cx="700" cy="660" r="70" fill="url(#glow)"/>
+  </g>
+
+  <!-- Костёр -->
+  <g>
+    <circle cx="150" cy="880" r="120" fill="url(#glow)"/>
+    <path d="M150 800c26 30 44 50 44 74 0 24-20 40-44 40s-44-16-44-40c0-24 18-44 44-74Z" fill="#C9663A"/>
+    <path d="M150 846c14 18 22 28 22 42 0 14-10 24-22 24s-22-10-22-24c0-14 8-24 22-42Z" fill="#F0B48F"/>
+    <path d="M96 916l108-16M92 900l116 22" stroke="#0B1F17" stroke-width="10" stroke-linecap="round"/>
+  </g>
+
+  <!-- Трава на переднем плане -->
+  <g stroke="#0B1F17" stroke-width="5" stroke-linecap="round" opacity=".7">
+    <path d="M40 1000l14-40M70 1010l6-44M900 990l-10-42M940 1000l-4-46M960 1012l-14-38"/>
+  </g>
+</svg>

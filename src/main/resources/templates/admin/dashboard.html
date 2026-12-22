@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Обзор')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('dashboard')}"></aside>
+
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <div class="admin-topbar">
+            <div>
+                <div class="crumb">Панель управления</div>
+                <h1>Обзор магазина</h1>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn-admin" th:href="@{/admin/categories}">Категории</a>
+                <a class="btn-admin btn-admin--primary" th:href="@{/admin/products/new}">+ Добавить товар</a>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card stat-card--accent">
+                <div class="label">Новые заказы</div>
+                <div class="value" th:text="${newOrders}">0</div>
+                <div class="hint">Ждут подтверждения менеджером</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Сумма заказов</div>
+                <div class="value" th:text="${#numbers.formatInteger(revenue, 0, 'WHITESPACE')} + ' ₽'">0 ₽</div>
+                <div class="hint">Без отменённых заказов</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Товары в каталоге</div>
+                <div class="value" th:text="${productCount}">0</div>
+                <div class="hint" th:text="${categoryCount} + ' категорий'">5 категорий</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Новые заявки</div>
+                <div class="value" th:text="${newQuotes}">0</div>
+                <div class="hint">На расчёт стоимости</div>
+            </div>
+        </div>
+
+        <div class="admin-grid-2">
+            <div class="admin-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="mb-0">Последние заказы</h2>
+                    <a class="btn-admin btn-admin--sm" th:href="@{/admin/orders}">Все заказы</a>
+                </div>
+                <div class="table-wrap" th:if="${!#lists.isEmpty(recentOrders)}">
+                    <table class="admin-table">
+                        <thead>
+                        <tr><th>Номер</th><th>Клиент</th><th>Сумма</th><th>Статус</th><th>Дата</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="order : ${recentOrders}">
+                            <td><a class="fw-bold" th:href="@{'/admin/orders/' + ${order.id}}" th:text="${order.orderNumber}">AK-000000-XXXX</a></td>
+                            <td>
+                                <div th:text="${order.customerName}">Имя</div>
+                                <div class="muted" th:text="${order.phone}">+7 (999) 000-00-00</div>
+                            </td>
+                            <td class="num" th:text="${order.totalText}">0 ₽</td>
+                            <td><span class="status-badge" th:attr="data-style=${order.status.style}" th:text="${order.status.label}">Новый</span></td>
+                            <td class="muted" th:text="${order.createdAtText}">01.01.2026 12:00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-admin" th:if="${#lists.isEmpty(recentOrders)}">Заказов пока нет. Они появятся здесь сразу после оформления на сайте.</div>
+            </div>
+
+            <div class="admin-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="mb-0">Последние заявки</h2>
+                    <a class="btn-admin btn-admin--sm" th:href="@{/admin/quotes}">Все заявки</a>
+                </div>
+                <div th:if="${!#lists.isEmpty(recentQuotes)}" class="d-flex flex-column gap-3">
+                    <div th:each="quote : ${recentQuotes}" style="padding-bottom:12px;border-bottom:1px solid var(--line)">
+                        <div class="d-flex justify-content-between gap-2 align-items-start">
+                            <strong th:text="${quote.name}">Имя</strong>
+                            <span class="status-badge" th:attr="data-style=${quote.status.style}" th:text="${quote.status.label}">Новая</span>
+                        </div>
+                        <div class="muted" style="font-size:.84rem" th:text="${quote.productName} + ' × ' + ${quote.quantity}">Товар × 1</div>
+                        <div class="muted" style="font-size:.82rem" th:text="${quote.phone} + ' · ' + ${quote.createdAtText}">+7 (999) 000-00-00</div>
+                    </div>
+                </div>
+                <div class="empty-admin" th:if="${#lists.isEmpty(recentQuotes)}">Заявок на расчёт пока нет.</div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Категории')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <div class="admin-topbar">
+            <div>
+                <div class="crumb">Каталог</div>
+                <h1>Категории товаров</h1>
+            </div>
+            <a class="btn-admin" th:href="@{/admin/products}">К товарам</a>
+        </div>
+
+        <div class="admin-grid-2">
+            <div class="admin-card">
+                <h2>Существующие категории</h2>
+                <p class="muted" style="font-size:.86rem;margin-top:-8px;margin-bottom:18px">
+                    Меняйте названия, описания и порядок вывода. Категорию с товарами удалить нельзя — сначала перенесите товары.
+                </p>
+
+                <div class="d-flex flex-column gap-3">
+                    <div th:each="cat : ${categories}" style="border:1px solid var(--line);border-radius:16px;padding:16px">
+                        <form th:action="@{'/admin/categories/' + ${cat.id}}" method="post" class="form-grid">
+                            <div>
+                                <label class="form-label">Название</label>
+                                <input class="form-control" type="text" name="name" th:value="${cat.name}" required>
+                            </div>
+                            <div>
+                                <label class="form-label">Адрес (slug)</label>
+                                <input class="form-control" type="text" name="slug" th:value="${cat.slug}">
+                            </div>
+                            <div>
+                                <label class="form-label">Иконка (служебная)</label>
+                                <input class="form-control" type="text" name="icon" th:value="${cat.icon}">
+                            </div>
+                            <div>
+                                <label class="form-label">Порядок вывода</label>
+                                <input class="form-control" type="number" name="sortOrder" th:value="${cat.sortOrder}" min="0" max="9999">
+                            </div>
+                            <div class="span-2">
+                                <label class="form-label">Описание</label>
+                                <textarea class="form-control" name="description" rows="2" th:text="${cat.description}"></textarea>
+                            </div>
+                            <div class="span-2 form-actions" style="margin-top:0">
+                                <button class="btn-admin btn-admin--primary btn-admin--sm" type="submit">Сохранить</button>
+                                <button class="btn-admin btn-admin--danger btn-admin--sm" type="submit"
+                                        th:attr="form='delete-cat-' + ${cat.id}">Удалить</button>
+                            </div>
+                        </form>
+                        <form th:id="'delete-cat-' + ${cat.id}" th:action="@{'/admin/categories/' + ${cat.id} + '/delete'}" method="post"
+                              th:attr="data-confirm='Удалить категорию «' + ${cat.name} + '»?'" class="d-none"></form>
+                    </div>
+                </div>
+                <div class="empty-admin" th:if="${#lists.isEmpty(categories)}">Категорий пока нет — создайте первую справа.</div>
+            </div>
+
+            <div class="admin-card">
+                <h2>Новая категория</h2>
+                <form th:action="@{/admin/categories}" method="post" th:object="${form}">
+                    <div class="mb-3">
+                        <label class="form-label" for="catName">Название *</label>
+                        <input class="form-control" id="catName" type="text" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" placeholder="Например, Освещение">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Укажите название</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="catSlug">Адрес (slug)</label>
+                        <input class="form-control" id="catSlug" type="text" th:field="*{slug}" placeholder="osveschenie">
+                        <div class="form-text">Можно не заполнять — создастся автоматически.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="catDescription">Описание</label>
+                        <textarea class="form-control" id="catDescription" rows="3" th:field="*{description}" placeholder="Коротко о разделе"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label" for="catIcon">Иконка</label>
+                            <input class="form-control" id="catIcon" type="text" th:field="*{icon}" placeholder="tent">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="catOrder">Порядок</label>
+                            <input class="form-control" id="catOrder" type="number" min="0" max="9999" th:field="*{sortOrder}">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-admin btn-admin--primary" type="submit">Создать категорию</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Доставка и оплата', 'delivery')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('delivery')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <span>Доставка и оплата</span>
+            </nav>
+            <span class="eyebrow">Логистика</span>
+            <h1 class="display-sm mt-2">Доставка и оплата</h1>
+            <p class="lead">Отправляем заказы по всей России. Выберите удобный способ — стоимость доставки автоматически посчитается при оформлении заказа.</p>
+        </div>
+    </section>
+
+    <section class="section--tight">
+        <div class="container-xl">
+            <div class="delivery-cards">
+                <div class="delivery-card" th:each="provider : ${deliveryOptions}">
+                    <span class="badge-soft badge-stock">Доступно</span>
+                    <h3 th:text="${provider.title}">Самовывоз</h3>
+                    <p th:text="${provider.description}">Описание способа доставки</p>
+                    <div class="meta">
+                        <span class="badge-soft" th:text="${provider.requiresAddress ? 'Нужен город и адрес' : 'Без адреса'}">Без адреса</span>
+                        <span class="badge-soft">Расчёт при оформлении</span>
+                    </div>
+                </div>
+                <div class="delivery-card">
+                    <span class="badge-soft">Бесплатно</span>
+                    <h3>Курьер по Новосибирску</h3>
+                    <p>Доставка до двери по городу — 490 ₽. При заказе от <strong th:text="${freeDeliveryFrom}">50 000 ₽</strong> доставка курьером бесплатна.</p>
+                    <div class="meta">
+                        <span class="badge-soft">1–2 дня</span>
+                        <span class="badge-soft">Оплата при получении</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section--paper">
+        <div class="container-xl">
+            <div class="delivery-split">
+                <div>
+                    <span class="eyebrow">Как проходит доставка</span>
+                    <h2 class="display-sm mt-2">Прозрачно на каждом этапе</h2>
+                    <div class="step-list mt-4">
+                        <div class="step-item">
+                            <span class="step-num">01</span>
+                            <div>
+                                <h3>Оформление и подтверждение</h3>
+                                <p>После оформления заказа менеджер связывается с вами, подтверждает наличие и согласовывает способ получения.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <span class="step-num">02</span>
+                            <div>
+                                <h3>Сборка и проверка</h3>
+                                <p>Проверяем комплектность, при необходимости присылаем фото товара до упаковки.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <span class="step-num">03</span>
+                            <div>
+                                <h3>Передача в доставку</h3>
+                                <p>Отправляем выбранной службой или готовим заказ к самовывозу. Трек-номер сообщаем дополнительно.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <span class="step-num">04</span>
+                            <div>
+                                <h3>Получение</h3>
+                                <p>Проверяйте заказ при получении. Если что-то пошло не так — звоните, решим вопрос.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="info-card">
+                        <h3>Оплата заказа</h3>
+                        <p>На первом этапе заказы оформляются без онлайн-оплаты: вы подтверждаете заказ с менеджером и оплачиваете удобным способом.</p>
+                        <ul class="info-list">
+                            <li th:each="payment : ${paymentOptions}">
+                                <span>
+                                    <strong th:text="${payment.title}">Оплата при получении</strong> —
+                                    <span th:text="${payment.description}">описание</span>
+                                    <span th:if="${!payment.enabled}"> (подключается)</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="info-card mt-3" style="background:#1B4A37">
+                        <h3>Самовывоз</h3>
+                        <p>
+                            <span th:text="${contacts.city} + ', ' + ${contacts.address}">Новосибирск, ул. Фабричная, 31</span><br>
+                            <span th:text="${contacts.workHours}">Ежедневно 10:00 — 20:00</span>
+                        </p>
+                        <a class="btn-x btn-light btn-sm-x" th:href="@{/contacts}">Как добраться</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container-xl" style="max-width:900px">
+            <span class="eyebrow">Вопросы и ответы</span>
+            <h2 class="display-sm mt-2 mb-4">Частые вопросы о доставке</h2>
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary>Можно ли примерить снаряжение перед покупкой?</summary>
+                    <p>Да, на складе в Новосибирске. Позвоните заранее — подготовим нужные позиции и покажем варианты установки на ваш автомобиль.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Как рассчитывается стоимость доставки транспортной компанией?</summary>
+                    <p>При оформлении заказа выберите способ доставки и укажите город. Стоимость рассчитывается по тарифам перевозчика и сразу отображается в итоге. Для крупногабаритных позиций менеджер может уточнить расчёт.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Что если товара нет в наличии?</summary>
+                    <p>Оставьте заявку на расчёт или напишите нам в мессенджер: сообщим срок поставки и предложим альтернативу из каталога.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Когда появится онлайн-оплата картой?</summary>
+                    <p>Архитектура сайта уже готова к подключению платёжного шлюза. Сейчас доступна оплата при получении или по счёту — менеджер пришлёт реквизиты после подтверждения заказа.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

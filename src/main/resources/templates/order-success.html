@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Заказ оформлен', 'order')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('order')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/catalog}">Каталог</a>
+                <span>Заказ <span th:text="${order.orderNumber}">AK-000000-XXXX</span></span>
+            </nav>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <div class="success-wrap">
+            <div class="success-card">
+                <div class="success-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                </div>
+                <span class="eyebrow">Заказ принят</span>
+                <h1 class="display-sm mt-2">Спасибо! Заказ оформлен</h1>
+                <div class="success-number">
+                    <span>Номер заказа</span>
+                    <span th:text="${order.orderNumber}">AK-000000-XXXX</span>
+                </div>
+                <p class="lead mt-3">
+                    Мы получили заказ и свяжемся с вами по телефону <strong th:text="${order.phone}">+7 (999) 000-00-00</strong>,
+                    чтобы подтвердить наличие, сроки и способ получения.
+                </p>
+
+                <div class="order-summary-list">
+                    <div class="summary-row">
+                        <span>Получатель</span>
+                        <strong th:text="${order.customerName}">Имя</strong>
+                    </div>
+                    <div class="summary-row" th:if="${order.email != null}">
+                        <span>E-mail</span>
+                        <strong th:text="${order.email}">mail@example.ru</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Способ получения</span>
+                        <strong>
+                            <span th:text="${order.deliveryTitle}">Самовывоз</span>
+                            <span class="muted" th:if="${order.deliveryEta != null}" th:text="' · ' + ${order.deliveryEta}"></span>
+                        </strong>
+                    </div>
+                    <div class="summary-row" th:if="${order.city != null}">
+                        <span>Город</span>
+                        <strong th:text="${order.city}">Новосибирск</strong>
+                    </div>
+                    <div class="summary-row" th:if="${order.address != null}">
+                        <span>Адрес</span>
+                        <strong th:text="${order.address}">ул. Фабричная, 31</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Оплата</span>
+                        <strong th:text="${order.paymentProvider == 'manual' ? 'При получении или по счёту' : order.paymentProvider}">При получении</strong>
+                    </div>
+                    <div class="summary-row" th:if="${order.comment != null}">
+                        <span>Комментарий</span>
+                        <strong th:text="${order.comment}">Комментарий</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Статус</span>
+                        <span class="status-badge" th:attr="data-style=${order.status.style}" th:text="${order.status.label}">Новый</span>
+                    </div>
+                </div>
+
+                <div class="order-items">
+                    <div class="order-item-row" th:each="item : ${order.items}">
+                        <span>
+                            <a th:if="${item.productSlug != null}" th:href="@{'/product/' + ${item.productSlug}}" th:text="${item.productName}">Товар</a>
+                            <span th:if="${item.productSlug == null}" th:text="${item.productName}">Товар</span>
+                            × <span th:text="${item.quantity}">1</span>
+                        </span>
+                        <strong th:text="${item.lineTotalText}">289 000 ₽</strong>
+                    </div>
+                </div>
+
+                <div class="summary-total">
+                    <span>Товары</span>
+                    <strong style="font-size:1rem" th:text="${order.itemsTotalText}">289 000 ₽</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Доставка</span>
+                    <strong th:text="${order.deliveryCostText}">бесплатно</strong>
+                </div>
+                <div class="summary-total">
+                    <span>Итого к оплате</span>
+                    <strong th:text="${order.totalText}">289 000 ₽</strong>
+                </div>
+
+                <div class="success-actions">
+                    <a class="btn-x btn-ink" th:href="@{/catalog}">Вернуться в каталог</a>
+                    <a class="btn-x btn-outline" th:if="${!#strings.isEmpty(contacts.whatsapp)}" th:href="${contacts.whatsapp}" target="_blank" rel="noopener">Написать в WhatsApp</a>
+                    <a class="btn-x btn-outline" th:href="@{/}">На главную</a>
+                </div>
+                <p class="summary-note mt-3">Сохраните номер заказа — по нему менеджер быстро найдёт вашу заявку. Если планы изменились, позвоните нам: <a th:href="@{'tel:' + ${contacts.phoneHref}}" th:text="${contacts.phone}">+7 (383) 555-01-72</a>.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

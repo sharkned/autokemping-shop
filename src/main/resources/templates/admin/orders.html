@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Заказы')}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('orders')}"></aside>
+
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <div class="admin-topbar">
+            <div>
+                <div class="crumb">Продажи</div>
+                <h1>Заказы</h1>
+            </div>
+            <a class="btn-admin" th:href="@{/admin/quotes}">Заявки на расчёт</a>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-filters">
+                <a class="chip" th:href="@{/admin/orders}" th:classappend="${status == null} ? 'is-active'">Все</a>
+                <a class="chip" th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s.name()})}"
+                   th:classappend="${status != null and status.name() == s.name()} ? 'is-active'" th:text="${s.label}">Новый</a>
+                <span class="muted ms-auto" style="font-size:.84rem">Найдено: <b th:text="${result.totalElements}">0</b></span>
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(orders)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr><th>Номер</th><th>Дата</th><th>Клиент</th><th>Доставка</th><th>Позиции</th><th>Сумма</th><th>Статус</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="order : ${orders}">
+                        <td><a class="fw-bold" th:href="@{'/admin/orders/' + ${order.id}}" th:text="${order.orderNumber}">AK-000000-XXXX</a></td>
+                        <td class="muted" th:text="${order.createdAtText}">01.01.2026 12:00</td>
+                        <td>
+                            <div th:text="${order.customerName}">Имя</div>
+                            <div class="muted" th:text="${order.phone}">+7 (999) 000-00-00</div>
+                        </td>
+                        <td>
+                            <div th:text="${order.deliveryTitle}">Самовывоз</div>
+                            <div class="muted" th:if="${order.city != null}" th:text="${order.city}">Новосибирск</div>
+                        </td>
+                        <td th:text="${order.unitsCount} + ' шт.'">1 шт.</td>
+                        <td class="num" th:text="${order.totalText}">0 ₽</td>
+                        <td><span class="status-badge" th:attr="data-style=${order.status.style}" th:text="${order.status.label}">Новый</span></td>
+                        <td><a class="btn-admin btn-admin--sm" th:href="@{'/admin/orders/' + ${order.id}}">Открыть</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-admin" th:if="${#lists.isEmpty(orders)}">Заказов с таким статусом пока нет.</div>
+
+            <nav class="pagination-x" th:if="${result.totalPages > 1}" style="margin-top:20px">
+                <a th:classappend="${result.first} ? 'is-disabled'"
+                   th:href="@{/admin/orders(status=${status != null ? status.name() : null}, page=${result.number - 1})}">←</a>
+                <th:block th:each="i : ${#numbers.sequence(0, result.totalPages - 1)}">
+                    <span th:if="${i == result.number}" class="is-active" th:text="${i + 1}">1</span>
+                    <a th:unless="${i == result.number}"
+                       th:href="@{/admin/orders(status=${status != null ? status.name() : null}, page=${i})}" th:text="${i + 1}">2</a>
+                </th:block>
+                <a th:classappend="${result.last} ? 'is-disabled'"
+                   th:href="@{/admin/orders(status=${status != null ? status.name() : null}, page=${result.number + 1})}">→</a>
+            </nav>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

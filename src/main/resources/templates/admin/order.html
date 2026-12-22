@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Заказ ' + ${order.orderNumber})}"></head>
+<body class="admin-body">
+<div class="admin-shell">
+    <aside th:replace="~{fragments/admin :: sidebar('orders')}"></aside>
+
+    <main class="admin-main">
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <div class="admin-topbar">
+            <div>
+                <div class="crumb"><a th:href="@{/admin/orders}">Заказы</a> / <span th:text="${order.orderNumber}">AK-000000-XXXX</span></div>
+                <h1 th:text="'Заказ ' + ${order.orderNumber}">Заказ</h1>
+            </div>
+            <a class="btn-admin" th:href="@{/admin/orders}">← Ко всем заказам</a>
+        </div>
+
+        <div class="admin-grid-2">
+            <div>
+                <div class="admin-card">
+                    <h2>Состав заказа</h2>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                            <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${order.items}">
+                                <td>
+                                    <a class="fw-bold" th:if="${item.productSlug != null}" th:href="@{'/product/' + ${item.productSlug}}" target="_blank" rel="noopener" th:text="${item.productName}">Товар</a>
+                                    <span th:if="${item.productSlug == null}" th:text="${item.productName}">Товар</span>
+                                </td>
+                                <td class="num" th:text="${item.priceText}">0 ₽</td>
+                                <td th:text="${item.quantity} + ' шт.'">1 шт.</td>
+                                <td class="num" th:text="${item.lineTotalText}">0 ₽</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="summary-total">
+                        <span>Товары</span>
+                        <strong style="font-size:1.05rem" th:text="${order.itemsTotalText}">0 ₽</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Доставка: <span th:text="${order.deliveryTitle}">Самовывоз</span></span>
+                        <strong th:text="${order.deliveryCostText}">бесплатно</strong>
+                    </div>
+                    <div class="summary-total">
+                        <span>Итого</span>
+                        <strong th:text="${order.totalText}">0 ₽</strong>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <h2>Покупатель и доставка</h2>
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-label">Получатель</div>
+                            <div class="fw-bold" th:text="${order.customerName}">Имя</div>
+                        </div>
+                        <div>
+                            <div class="form-label">Телефон</div>
+                            <div><a class="fw-bold" th:href="@{'tel:' + ${order.phone}}" th:text="${order.phone}">+7 (999) 000-00-00</a></div>
+                        </div>
+                        <div th:if="${order.email != null}">
+                            <div class="form-label">E-mail</div>
+                            <div><a th:href="@{'mailto:' + ${order.email}}" th:text="${order.email}">mail@example.ru</a></div>
+                        </div>
+                        <div>
+                            <div class="form-label">Способ получения</div>
+                            <div th:text="${order.deliveryTitle + (order.deliveryEta != null ? ' · ' + order.deliveryEta : '')}">Самовывоз</div>
+                        </div>
+                        <div th:if="${order.city != null}">
+                            <div class="form-label">Город</div>
+                            <div th:text="${order.city}">Новосибирск</div>
+                        </div>
+                        <div th:if="${order.address != null}">
+                            <div class="form-label">Адрес</div>
+                            <div th:text="${order.address}">ул. Фабричная, 31</div>
+                        </div>
+                        <div>
+                            <div class="form-label">Оплата</div>
+                            <div th:text="${order.paymentProvider == 'manual' ? 'При получении или по счёту' : order.paymentProvider}">При получении</div>
+                        </div>
+                        <div class="span-2" th:if="${order.comment != null}">
+                            <div class="form-label">Комментарий покупателя</div>
+                            <div style="white-space:pre-line" th:text="${order.comment}">Комментарий</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="admin-card">
+                    <h2>Статус заказа</h2>
+                    <div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+                        <span class="status-badge" th:attr="data-style=${order.status.style}" th:text="${order.status.label}">Новый</span>
+                        <span class="badge-soft" th:text="'Оплата: ' + ${order.paymentStatus.label}">Ожидает оплаты</span>
+                    </div>
+                    <form th:action="@{'/admin/orders/' + ${order.id} + '/status'}" method="post">
+                        <label class="form-label" for="status">Новый статус</label>
+                        <select class="form-select mb-3" id="status" name="status">
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}"
+                                    th:selected="${s.name() == order.status.name()}">Новый</option>
+                        </select>
+                        <button class="btn-admin btn-admin--primary" type="submit">Обновить статус</button>
+                    </form>
+                    <p class="muted mt-3 mb-0" style="font-size:.82rem">
+                        Статус «Оплачен» также отмечает оплату, «Отменён» — снимает ожидание оплаты.
+                    </p>
+                </div>
+
+                <div class="admin-card">
+                    <h2>Сведения</h2>
+                    <div class="d-flex flex-column gap-2" style="font-size:.88rem">
+                        <div class="d-flex justify-content-between gap-2"><span class="muted">Создан</span><strong th:text="${order.createdAtText}">01.01.2026 12:00</strong></div>
+                        <div class="d-flex justify-content-between gap-2"><span class="muted">Обновлён</span><strong th:text="${order.updatedAtText}">01.01.2026 12:00</strong></div>
+                        <div class="d-flex justify-content-between gap-2"><span class="muted">Позиций</span><strong th:text="${order.items.size()} + ' / ' + ${order.unitsCount} + ' шт.'">1 / 1 шт.</strong></div>
+                        <div class="d-flex justify-content-between gap-2"><span class="muted">Способ оплаты</span><strong th:text="${order.paymentProvider}">manual</strong></div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="btn-admin btn-admin--sm" th:href="@{'tel:' + ${order.phone}}">Позвонить</a>
+                        <a class="btn-admin btn-admin--sm" th:if="${!#strings.isEmpty(contacts.whatsapp)}"
+                           th:href="${contacts.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

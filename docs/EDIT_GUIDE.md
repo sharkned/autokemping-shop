@@ -1,0 +1,267 @@
+# Руководство по самостоятельному изменению кода
+
+Проект специально устроен просто: **Spring Boot + Thymeleaf + обычные CSS/JS**, без
+сборщиков фронтенда, без Lombok и без кодогенерации. Любой файл можно открыть в
+IntelliJ IDEA, VS Code, Notepad++ или любом текстовом редакторе и изменить.
+
+Ниже — карта «что где лежит» и типовые сценарии правок.
+
+---
+
+## 1. Запуск и проверка правок
+
+| Команда | Что делает |
+|---|---|
+| `run-dev.bat` (Windows) | Собирает JAR (если его нет) и запускает сайт с H2, без установки PostgreSQL |
+| `build.bat` (Windows) | Сборка `target/shop-1.0.0.jar` (JDK 21 и Maven берутся из `.tools`, если папка есть) |
+| `mvn spring-boot:run -Dspring-boot.run.profiles=dev` | То же вручную (Linux/macOS/Windows с установленными JDK 21 и Maven) |
+| `mvn spring-boot:run` | Запуск с PostgreSQL (`localhost:5432`, БД `autokemping`) |
+| `mvn -DskipTests package` | Сборка `target/shop-1.0.0.jar` |
+| `java -jar target/shop-1.0.0.jar --spring.profiles.active=dev` | Запуск собранного JAR с H2 |
+| `docker compose up -d` | Поднять PostgreSQL 16 в Docker |
+| `powershell -ExecutionPolicy Bypass -File scripts\verify\verify1.ps1` | Проверка витрины, корзины, заказа, заявки и API (нужен запущенный сайт) |
+| `powershell -ExecutionPolicy Bypass -File scripts\verify\verify2.ps1` | Проверка админки (запускать после `verify1` на чистой базе) |
+| `powershell -ExecutionPolicy Bypass -File scripts\verify\upload-test.ps1` | Проверка загрузки/отдачи/удаления фото товара |
+
+> `build.bat` и `run-dev.bat` написаны латиницей намеренно: русские буквы в `.bat`-файлах
+> ломают разбор команд в `cmd.exe`. Комментарии и подсказки в консоли — на английском.
+
+После правки **Java-файла** перезапустите приложение (`Ctrl+C` и снова `run-dev.bat`).
+Правки **HTML-шаблонов, CSS, JS** в dev-режиме подхватываются после обновления страницы
+(браузер иногда кеширует CSS/JS — обновите с `Ctrl+F5`).
+
+> **Один HTML-файл без сервера.** В корне проекта лежит `autokemping-site.html` — автономная
+> демо-версия всего сайта (все страницы, каталог, корзина, оформление заказа, заявка на расчёт
+> и 3D-конфигуратор в одном файле). Он не требует Java, Maven и базы данных: достаточно открыть
+> файл двойным кликом в браузере. Это не исходники, а собранная из них копия для быстрого
+> показа; корзина и заказы в ней хранятся в `localStorage` браузера, админки и сервера нет.
+> Если меняете шаблоны, `app.css`, `app.js`, `constructor.js` или каталог в `DataSeeder` —
+> правьте исходники в `src/` и пересобирайте `autokemping-site.html` (он читаемый: HTML, CSS и JS
+> внутри можно править и напрямую, но при следующей сборке ручные правки файла затрутся).
+
+---
+
+## 2. Карта исходников
+
+> Быстрый способ найти нужный файл: откройте в корне проекта `open-code.html` (или запустите `OPEN-CODE.bat`) — там поиск по всем исходникам, кнопки «VS Code» и копирование пути.
+
+### Где менять внешний вид
+
+| Что | Файл |
+|---|---|
+| Цвета, шрифты, радиусы, тени | `src/main/resources/static/css/app.css`, блок `:root` в начале файла |
+| Стили компонентов витрины | `src/main/resources/static/css/app.css` (секции подписаны комментариями) |
+| Стили админки | `src/main/resources/static/css/admin.css` |
+| Скрипты (корзина AJAX, расчёт доставки, меню, тосты) | `src/main/resources/static/js/app.js` |
+| Шапка, подвал, `<head>`, flash-уведомления | `templates/fragments/layout.html` |
+| Карточка товара (используется на главной, в каталоге, в «похожих») | `templates/fragments/product.html` |
+| Боковое меню и общие блоки админки | `templates/fragments/admin.html` |
+| Изображения-заглушки товаров | `src/main/resources/static/img/*.svg` |
+| Стили 3D-конфигуратора и промо-блока на главной | `src/main/resources/static/css/app.css`, раздел «3D-конфигуратор» в конце файла |
+
+**Смена цветовой схемы:** откройте `app.css`, измените значения переменных:
+`--paper` (фон), `--ink` (текст), `--forest` (тёмно-зелёный), `--ember` (акцент),
+`--sand` (песочный). Они используются во всех компонентах.
+
+**Смена шрифтов:** подключение шрифтов — в `templates/fragments/layout.html` и
+`templates/fragments/admin.html` (ссылки Google Fonts), имена — в `--font-body` и
+`--font-display` в `app.css`.
+
+### Где менять тексты и контакты
+
+| Что | Файл |
+|---|---|
+| Телефон, e-mail, адрес, режим работы, ссылки WhatsApp / Telegram / MAX, карта | `src/main/resources/application.yml`, секция `app.contacts` |
+| Тексты главной страницы | `templates/home.html` |
+| Тексты страниц «Доставка», «Контакты», «Расчёт» | `templates/delivery.html`, `contacts.html`, `quote.html` |
+| Заголовки/подписи каталога, корзины, оформления | `templates/catalog.html`, `cart.html`, `checkout.html` |
+| Название магазина, слоган | `application.yml` (`brand`, `tagline`) и шаблоны |
+| Стартовые категории и товары | `src/main/java/ru/autokemping/shop/config/DataSeeder.java` |
+
+> Важно: `DataSeeder` заполняет базу **только если категорий ещё нет**. Чтобы изменить
+> стартовый каталог, удалите файл базы (`data/autokemping.mv.db` для H2) и перезапустите
+> приложение. Для работающего магазина ассортимент меняйте через админку.
+
+### Где менять бизнес-логику
+
+| Что | Класс |
+|---|---|
+| Оформление заказа, списание остатков, номер заказа | `service/OrderService.java` |
+| Корзина (сессионная) и пересчёт | `service/Cart.java`, `service/CartService.java` |
+| Каталог: поиск, фильтры, сортировки, CRUD товаров | `service/CatalogService.java`, `service/CatalogFilter.java` |
+| Заявки на расчёт | `service/QuoteService.java` |
+| Загрузка изображений товаров | `service/StorageService.java` |
+| Telegram-уведомления | `service/TelegramNotificationService.java` |
+| Формулы доставки | `service/delivery/*.java` |
+| Способы оплаты | `service/payment/*.java` |
+| Валидация форм | `web/dto/*.java` (аннотации `@NotBlank`, `@Size`, `@Min` и т.д.) |
+| Статусы заказа/заявки/оплаты | `domain/OrderStatus.java`, `QuoteStatus.java`, `PaymentStatus.java` |
+| Безопасность и доступ к `/admin/**` | `config/SecurityConfig.java` |
+
+### 3D-конфигуратор: что где лежит
+
+| Что менять | Где |
+|---|---|
+| Маршрут `/constructor` и то, какие товары каталога участвуют в комплекте | `web/ConstructorController.java` (сопоставление «опция → slug товара») |
+| Названия, описания, цены и старые цены вариантов | `templates/constructor.html` — они выводятся из `Product` через Thymeleaf (`th:text`, `data-price`, `data-old-price`), поэтому меняйте цены в админке, а не в HTML |
+| Формы кузова (габариты, колёса, крыша, стёкла) | `static/js/constructor.js`, объект `CAR_SPECS` (`suv`, `offroad`, `wagon`) |
+| Цвета кузова | `static/js/constructor.js`, объект `PAINTS` + свотчи в `constructor.html` (`data-opt="color"`) |
+| 3D-модели снаряжения | `static/js/constructor.js`: `buildRails`, `buildCrossbars`, `buildPlatform`, `buildTentSky`, `buildTentLite`, `buildAwningShadow`, `buildAwningQuick`, `buildKitchen`, `buildPower`, `buildFridge` |
+| Анимации появления и высота установки | `updateEquipmentTransforms()` и `applySceneState()` в `constructor.js` |
+| Логика комплекта: правило поперечин, скидка, подсказки, ссылка на заявку | `computeKit()`, `renderKit()`, `kitAsText()` в `constructor.js` |
+| Камера, вращение, зум, автоповорот | `initControls()`, `renderFrame()` в `constructor.js` (объект `cam`) |
+| Библиотека Three.js | `static/js/vendor/three.module.min.js` (r169, MIT); подключается динамически в `bootScene()` |
+
+**Как добавить свой вариант снаряжения (например, вторую кухню):**
+1. Создайте товар в админке и запомните его slug.
+2. В `ConstructorController` добавьте `products.put("kitchen2", find("slug-товара"))`.
+3. В `constructor.html` скопируйте блок `<label class="cfg-option">` с `data-opt="kitchen2"` и подставьте `products['kitchen2']` (цены и название подтянутся сами).
+4. В `constructor.js` добавьте `'kitchen2'` в `EQUIP_KEYS`, при желании нарисуйте модель по образцу `buildKitchen` и учтите её в `updateEquipmentTransforms()`.
+
+**Важно про 3D:** сцена процедурная — внешних моделей, текстур и интернета не требуется. Если браузер без WebGL или модуль Three.js не загрузился, `constructor.js` показывает заглушку, но расчёт комплекта, корзина и заявка продолжают работать. `prefers-reduced-motion` отключает автоповорот и анимации.
+
+---
+
+## 3. Типовые задачи
+
+### Добавить товар вручную в стартовый каталог
+
+В `DataSeeder.java` в вызов `products.saveAll(List.of(...))` добавьте строку:
+
+```java
+product("Название товара", "slug-tovara", "AK-XXX-001",
+        "Краткое описание для карточки",
+        "Полное описание.\n\nВторая строка.",
+        "19900", "22900", 10, false, tents, "/img/tent.svg"),
+```
+
+Параметры: название, slug (URL), артикул, краткое описание, полное описание,
+цена, старая цена (`null` если скидки нет), остаток, показывать ли в «Популярном»,
+категория, путь к картинке. После правки удалите `data/autokemping.mv.db` и перезапустите.
+
+### Добавить новую страницу
+
+1. Создайте шаблон `src/main/resources/templates/about.html` (скопируйте структуру
+   `contacts.html`, поменяйте содержимое).
+2. В `web/PageController.java` добавьте метод:
+
+```java
+@GetMapping("/about")
+public String about() {
+    return "about";
+}
+```
+
+3. При необходимости добавьте ссылку в меню в `templates/fragments/layout.html`.
+
+### Добавить новый способ доставки
+
+1. Создайте класс в `src/main/java/ru/autokemping/shop/service/delivery/`, реализующий
+   `DeliveryProvider` (см. пример `CourierDeliveryProvider.java`).
+2. Пометьте класс `@Component`.
+3. Реализуйте методы `id()`, `title()`, `description()`, `requiresAddress()`, `quote(...)`.
+4. Готово: `DeliveryRegistry` автоматически подхватит провайдера, он появится на
+   checkout, на странице «Доставка» и в `/api/delivery/options`.
+
+Пример скелета:
+
+```java
+@Component
+public class ExpressDeliveryProvider implements DeliveryProvider {
+    @Override public String id() { return "express"; }
+    @Override public String title() { return "Экспресс-доставка"; }
+    @Override public String description() { return "Доставка в течение дня по городу"; }
+    @Override public boolean requiresAddress() { return true; }
+
+    @Override
+    public DeliveryQuote quote(DeliveryRequest request) {
+        BigDecimal price = new BigDecimal("990");
+        return DeliveryQuote.available(id(), title(), price, "сегодня", "Курьер приедет в течение дня");
+    }
+}
+```
+
+> Сверьтесь с фактическими сигнатурами `DeliveryQuote` и `DeliveryProvider` в проекте —
+> статические фабрики могут называться иначе; используйте тот же способ создания
+> результата, что и в `CourierDeliveryProvider`.
+
+### Подключить онлайн-оплату
+
+1. Изучите `service/payment/OnlinePaymentProvider.java` и интерфейс `PaymentProvider`.
+2. Реализуйте метод `start(CustomerOrder order)` для вашего провайдера (ЮKassa,
+   CloudPayments, Т-Банк и т.д.): создайте платёж через API, верните `PaymentSession`
+   со ссылкой на оплату.
+3. Включите способ в `application.yml` (`app.payment.online.enabled: true`) или
+   зарегистрируйте новый `@Component`.
+4. При необходимости добавьте обработчик webhook для подтверждения оплаты и
+   обновления `PaymentStatus` заказа.
+
+### Добавить поле в товар
+
+1. Добавьте поле с геттером/сеттером в `domain/Product.java`.
+2. Добавьте поле и валидацию в `web/dto/ProductForm.java`, маппинг в `toProduct()` и `from()`.
+3. Добавьте поле в `service/CatalogService.java` (create/update), если это не делает маппинг формы.
+4. Добавьте `<input>` в `templates/admin/product-form.html` и вывод в `product.html`.
+5. Перезапустите приложение — Hibernate добавит колонку (`ddl-auto: update`).
+
+### Изменить формулу доставки курьером / порог бесплатной доставки
+
+- Порог бесплатной доставки: `application.yml` → `app.delivery.free-from`.
+- Стоимость курьера: `service/delivery/CourierDeliveryProvider.java`.
+- Тариф Почты: `application.yml` → `app.delivery.pochta` (`base-price`, `price-per-kg`).
+
+### Изменить Telegram-уведомления
+
+Шаблон сообщения — в `service/TelegramNotificationService.java`. Токен и chat_id —
+переменные окружения `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Уведомления отправляются
+асинхронно после успешного сохранения заказа; если Telegram недоступен, заказ всё равно
+создаётся.
+
+### Подключить другой REST-метод
+
+Создайте/дополните контроллер в `web/api/`. Пример:
+
+```java
+@GetMapping("/hello")
+public Map<String, String> hello() {
+    return Map.of("message", "Привет");
+}
+```
+
+---
+
+## 4. Полезные детали
+
+- **CSRF.** В `SecurityConfig` стоит `CsrfTokenRequestAttributeHandler` без XOR-маскирования:
+  «сырой» токен из cookie `XSRF-TOKEN` (он же в `<meta name="csrf">`) подходит и для
+  заголовка `X-XSRF-TOKEN`, и для скрытого поля `_csrf` в формах. В `app.js` уже есть
+  функции `api(url, options)` и `csrfHeaders()` — используйте их для новых AJAX-запросов.
+  После входа в админку Spring выдаёт новый токен — в JS берите актуальное значение cookie/meta.
+- **Загрузка фото.** Файлы сохраняются в `./uploads` (настраивается `UPLOAD_DIR`),
+  раздаются по URL `/uploads/...` (см. `config/WebConfig.java`). Допустимы JPG, PNG, WebP
+  до 5 МБ. Папка `uploads` не должна попадать в git.
+- **Безопасность админки.** Все маршруты `/admin/**` требуют роль `ADMIN`
+  (`SecurityConfig`). Пароль администратора хранится в BCrypt-хэше в таблице `admin_users`.
+- **База данных.** `spring.jpa.hibernate.ddl-auto: update` — Hibernate сам создаёт и
+  обновляет таблицы. Для production со временем стоит перейти на миграции Flyway/Liquibase.
+- **Сессия и корзина.** Корзина хранится в HTTP-сессии (`Cart` — session-scoped бин),
+  поэтому не требует входа покупателя. Цены и остатки всегда пересчитываются из БД.
+- **Остатки.** При оформлении заказа строки товаров блокируются `PESSIMISTIC_WRITE`,
+  чтобы два одновременных заказа не продали один и тот же экземпляр.
+- **Ошибки.** `web/GlobalExceptionHandler.java` возвращает HTML-страницы для витрины и
+  JSON для `/api/**` (404, 400, 405, 409, 500), а `web/AppErrorController.java` рисует
+  страницу `error.html` для ошибок контейнера (например, если упал рендеринг шаблона).
+- **Сидинг.** `config/DataSeeder.java` — это `SmartInitializingSingleton`: данные создаются
+  до старта Tomcat, поэтому первый же запрос видит заполненный каталог.
+
+---
+
+## 5. Идеи для развития
+
+- Онлайн-оплата (ЮKassa / CloudPayments) + webhook подтверждения.
+- Личный кабинет покупателя и история заказов.
+- Промокоды и скидки.
+- Импорт/экспорт каталога (CSV/Excel).
+- Миграции БД через Flyway.
+- S3-хранилище для изображений вместо локальной папки `uploads`.
+- Тесты (JUnit + MockMvc + Testcontainers PostgreSQL).

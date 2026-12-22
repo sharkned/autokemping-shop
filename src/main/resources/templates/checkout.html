@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Оформление заказа', 'checkout')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('cart')}"></header>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main>
+    <section class="page-head">
+        <div class="container-xl">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a th:href="@{/}">Главная</a>
+                <a th:href="@{/cart}">Корзина</a>
+                <span>Оформление заказа</span>
+            </nav>
+            <span class="eyebrow">Шаг 2 из 2</span>
+            <h1 class="display-sm mt-2">Оформление заказа</h1>
+            <p class="lead">Заполните контакты и выберите способ доставки. Менеджер свяжется с вами для подтверждения.</p>
+        </div>
+    </section>
+
+    <section class="container-xl">
+        <form th:action="@{/checkout}" method="post" th:object="${form}" data-checkout-form
+              th:attr="data-subtotal=${cartView.subtotal},data-weight=${cartView.totalUnits > 0 ? cartView.totalUnits : 1}">
+            <div class="checkout-layout">
+                <!-- Левая колонка: форма -->
+                <div>
+                    <div class="alert-x alert-x--err" th:if="${#fields.hasGlobalErrors()}">
+                        <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка оформления</div>
+                    </div>
+
+                    <div class="checkout-card">
+                        <h2><span class="step-dot">1</span> Контактные данные</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="customerName">Имя и фамилия *</label>
+                                <input class="form-control" id="customerName" type="text" th:field="*{customerName}"
+                                       th:classappend="${#fields.hasErrors('customerName')} ? 'is-invalid'"
+                                       placeholder="Например, Алексей Смирнов" autocomplete="name">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}">Укажите имя</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="phone">Телефон *</label>
+                                <input class="form-control" id="phone" type="tel" th:field="*{phone}"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                                       placeholder="+7 (999) 123-45-67" autocomplete="tel">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Укажите телефон</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">E-mail</label>
+                                <input class="form-control" id="email" type="email" th:field="*{email}"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                       placeholder="you@example.ru" autocomplete="email">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Проверьте e-mail</div>
+                                <div class="form-text">Необязательно — пришлём копию заказа.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-card">
+                        <h2><span class="step-dot">2</span> Способ доставки</h2>
+                        <div class="option-list">
+                            <label class="option-card" th:each="provider : ${deliveryOptions}" th:attr="data-delivery-option=${provider.id}">
+                                <input type="radio" name="deliveryProvider" th:value="${provider.id}"
+                                       th:checked="${form.deliveryProvider == provider.id}">
+                                <span class="option-card-inner">
+                                    <span class="option-radio"></span>
+                                    <span class="option-main">
+                                        <strong th:text="${provider.title}">Самовывоз</strong>
+                                        <small th:text="${provider.description}">Описание способа доставки</small>
+                                    </span>
+                                    <span class="option-price">
+                                        <strong class="js-delivery-price">—</strong>
+                                        <span class="js-delivery-eta"></span>
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-5">
+                                <label class="form-label" for="city">Город</label>
+                                <input class="form-control" id="city" type="text" th:field="*{city}"
+                                       th:classappend="${#fields.hasErrors('city')} ? 'is-invalid'"
+                                       placeholder="Новосибирск" autocomplete="address-level2">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Укажите город</div>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label" for="address">Адрес или пункт выдачи</label>
+                                <input class="form-control" id="address" type="text" th:field="*{address}"
+                                       th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"
+                                       placeholder="Улица, дом, квартира / адрес ПВЗ" autocomplete="street-address">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}">Проверьте адрес</div>
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">Для курьера адрес обязателен. Для самовывоза город и адрес не нужны — менеджер подтвердит готовность заказа.</div>
+                    </div>
+
+                    <div class="checkout-card">
+                        <h2><span class="step-dot">3</span> Оплата</h2>
+                        <div class="option-list">
+                            <label class="option-card" th:each="payment : ${paymentOptions}">
+                                <input type="radio" name="paymentProvider" th:value="${payment.id}"
+                                       th:checked="${form.paymentProvider == payment.id}" th:disabled="${!payment.enabled}">
+                                <span class="option-card-inner">
+                                    <span class="option-radio"></span>
+                                    <span class="option-main">
+                                        <strong th:text="${payment.title}">Оплата при получении</strong>
+                                        <small th:text="${payment.description}">Описание способа оплаты</small>
+                                    </span>
+                                    <span class="option-price">
+                                        <span th:if="${payment.enabled}" class="badge-soft badge-stock">Доступно</span>
+                                        <span th:if="${!payment.enabled}" class="badge-soft">Скоро</span>
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="form-text mt-2">Онлайн-оплата картой появится после подключения платёжного шлюза. Сейчас заказ подтверждается менеджером.</div>
+                    </div>
+
+                    <div class="checkout-card">
+                        <h2><span class="step-dot">4</span> Комментарий к заказу</h2>
+                        <label class="form-label" for="comment">Пожелания по заказу</label>
+                        <textarea class="form-control" id="comment" th:field="*{comment}"
+                                  th:classappend="${#fields.hasErrors('comment')} ? 'is-invalid'"
+                                  placeholder="Модель автомобиля, удобное время звонка, вопросы по установке…"></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}">Слишком длинный комментарий</div>
+
+                        <div class="consent-row mt-3">
+                            <input class="form-check-input mt-1" type="checkbox" id="consent" th:field="*{consent}"
+                                   th:classappend="${#fields.hasErrors('consent')} ? 'is-invalid'">
+                            <label class="form-check-label" for="consent">
+                                Согласен на обработку персональных данных для оформления и доставки заказа.
+                            </label>
+                        </div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('consent')}" th:errors="*{consent}">Нужно согласие</div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: итог -->
+                <aside class="summary-card checkout-summary">
+                    <h3>Ваш заказ</h3>
+                    <div class="checkout-items">
+                        <div class="checkout-item" th:each="line : ${cartView.lines}">
+                            <span><b th:text="${line.name}">Товар</b> × <span th:text="${line.quantity}">1</span></span>
+                            <strong th:text="${line.lineTotalText}">289 000 ₽</strong>
+                        </div>
+                    </div>
+                    <div class="summary-row">
+                        <span>Товары</span>
+                        <strong th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Доставка</span>
+                        <strong id="summaryDelivery">—</strong>
+                    </div>
+                    <div class="summary-total">
+                        <span>Итого</span>
+                        <strong id="summaryTotal" th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                    </div>
+                    <button class="btn-x btn-ember btn-block" type="submit">Подтвердить заказ</button>
+                    <p class="summary-note">Нажимая кнопку, вы соглашаетесь с условиями обработки данных. Менеджер позвонит для подтверждения наличия и сроков.</p>
+                    <a class="link-arrow mt-2" th:href="@{/cart}">Изменить корзину</a>
+                </aside>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
