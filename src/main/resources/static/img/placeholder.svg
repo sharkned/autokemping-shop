@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
-  <rect width="800" height="620" fill="#F2EDE2"/>
-  <circle cx="400" cy="290" r="150" fill="#E9DFC9"/>
-  <g fill="none" stroke="#123528" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="akbg" cx="74%" cy="10%" r="96%"><stop offset="0" stop-color="#1D5A45"/><stop offset=".52" stop-color="#0E2E23"/><stop offset="1" stop-color="#071C15"/></radialGradient></defs>
+  <rect width="800" height="620" fill="url(#akbg)"/>
+  <circle cx="400" cy="290" r="150" fill="#0F3A2C" stroke="#2E8A6A" stroke-opacity=".5"/>
+  <g fill="none" stroke="#8CF2CD" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M290 360V270l110-70 110 70v90"/>
     <path d="M400 360V250"/>
     <path d="M260 380h280"/>
   </g>
-  <path d="M330 360l70-96 70 96H330Z" fill="#C9663A"/>
-  <rect x="330" y="470" width="140" height="40" rx="20" fill="#123528"/>
-  <text x="400" y="497" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#E9DFC9" letter-spacing="2">СКОРО</text>
+  <path d="M330 360l70-96 70 96H330Z" fill="#F6B26B"/>
+  <rect x="330" y="470" width="140" height="40" rx="20" fill="#144737"/>
+  <text x="400" y="497" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#DDF7EC" letter-spacing="2">СКОРО</text>
 </svg>

@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
-  <rect width="800" height="620" fill="#F2EDE2"/>
-  <circle cx="150" cy="130" r="64" fill="#E9DFC9"/>
-  <path d="M0 500h800v120H0z" fill="#E2DCCD"/>
-  <g fill="none" stroke="#123528" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="akbg" cx="74%" cy="10%" r="96%"><stop offset="0" stop-color="#1D5A45"/><stop offset=".52" stop-color="#0E2E23"/><stop offset="1" stop-color="#071C15"/></radialGradient></defs>
+  <rect width="800" height="620" fill="url(#akbg)"/>
+  <circle cx="150" cy="130" r="64" fill="#39B98B" opacity=".3"/>
+  <path d="M0 500h800v120H0z" fill="#0A231A"/>
+  <g fill="none" stroke="#8CF2CD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
     <path d="M140 420h520v70H140z"/>
     <path d="M190 420V330M610 420V330"/>
     <path d="M190 330h420"/>
@@ -11,10 +12,10 @@
     <circle cx="180" cy="490" r="44"/>
     <circle cx="620" cy="490" r="44"/>
   </g>
-  <circle cx="180" cy="490" r="16" fill="#E9DFC9"/>
-  <circle cx="620" cy="490" r="16" fill="#E9DFC9"/>
-  <rect x="250" y="300" width="120" height="54" rx="10" fill="#C9663A"/>
-  <rect x="390" y="300" width="180" height="54" rx="10" fill="#52705A"/>
-  <rect x="290" y="60" width="220" height="44" rx="22" fill="#123528"/>
-  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#E9DFC9" letter-spacing="2">TRAIL 160</text>
+  <circle cx="180" cy="490" r="16" fill="#0B241B"/>
+  <circle cx="620" cy="490" r="16" fill="#0B241B"/>
+  <rect x="250" y="300" width="120" height="54" rx="10" fill="#F6B26B"/>
+  <rect x="390" y="300" width="180" height="54" rx="10" fill="#2E8A6A"/>
+  <rect x="290" y="60" width="220" height="44" rx="22" fill="#0B3225" stroke="#3E9C7C" stroke-opacity=".6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#DDF7EC" letter-spacing="2">TRAIL 160</text>
 </svg>

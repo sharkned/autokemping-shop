@@ -7,6 +7,7 @@
     <meta name="description" content="Автокемпинг — снаряжение для автотуризма: автопалатки, маркизы, кемпинговые кухни, крепления и энергия. Новосибирск, доставка по России.">
     <meta name="csrf" th:content="${_csrf.token}">
     <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <meta name="theme-color" content="#04130E">
     <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,11 +17,12 @@
 </head>
 <body>
 
-<header th:fragment="header(active)" class="site-header" id="siteHeader">
+<th:block th:fragment="header(active)">
+<header class="site-header" id="siteHeader">
     <div class="container-xl header-inner">
         <a class="brand" th:href="@{/}">
             <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+                <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#5BE0AE"/><circle cx="30" cy="9" r="3" fill="#FFD28F"/></svg>
             </span>
             <span class="brand-text">
                 <strong>АВТОКЕМПИНГ</strong>
@@ -37,9 +39,12 @@
         </nav>
 
         <div class="header-actions">
+            <button class="icon-btn header-search-toggle" type="button" data-search-toggle aria-label="Поиск по каталогу" aria-expanded="false" aria-controls="quickSearch">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            </button>
             <a class="header-phone" th:href="@{'tel:' + ${contacts.phoneHref}}">
                 <span class="header-phone-label">Звонок менеджеру</span>
-                <span class="header-phone-number" th:text="${contacts.phone}">+7 (383) 555-01-72</span>
+                <span class="header-phone-number" th:text="${contacts.phone}">+7 (912) 530-95-93</span>
             </a>
             <a class="cart-btn" th:href="@{/cart}" aria-label="Корзина">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
@@ -51,7 +56,54 @@
             </button>
         </div>
     </div>
+
+    <div class="quick-search" id="quickSearch" hidden>
+        <div class="container-xl">
+            <form class="quick-search-form" id="quickSearchForm" role="search" th:action="@{/catalog}" method="get">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                <input class="form-control" type="search" name="q" id="quickSearchInput" placeholder="Что ищем? Палатка, маркиза, кухня, крепления…" autocomplete="off" aria-label="Поиск по каталогу">
+                <button class="btn-x btn-ember btn-sm-x" type="submit">Найти</button>
+            </form>
+            <div class="quick-search-hints">
+                <span>Часто ищут:</span>
+                <button type="button" data-search-q="палатка">палатка</button>
+                <button type="button" data-search-q="маркиза">маркиза</button>
+                <button type="button" data-search-q="кухня">кухня</button>
+                <button type="button" data-search-q="крепления">крепления</button>
+                <button type="button" data-search-q="вода">вода</button>
+            </div>
+        </div>
+    </div>
 </header>
+
+<nav class="mobile-tabbar" aria-label="Быстрая навигация">
+    <a th:href="@{/}" data-tab="home" th:classappend="${active == 'home'} ? 'is-active'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V20h11v-9.5"/><path d="M10 20v-5h4v5"/></svg>
+        <span>Главная</span>
+    </a>
+    <a th:href="@{/catalog}" th:classappend="${active == 'catalog'} ? 'is-active'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg>
+        <span>Каталог</span>
+    </a>
+    <a th:href="@{/constructor}" th:classappend="${active == 'constructor'} ? 'is-active'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z"/><path d="M4.5 7.2 12 11.5l7.5-4.3M12 11.5V21"/></svg>
+        <span>3D-сборка</span>
+    </a>
+    <a th:href="@{/cart}" data-tab="cart" aria-label="Корзина" th:classappend="${active == 'cart' or active == 'order'} ? 'is-active'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
+        <span class="tab-badge" data-cart-count th:text="${cartCount}">0</span>
+        <span>Корзина</span>
+    </a>
+    <a th:href="@{/quote}" th:classappend="${active == 'quote'} ? 'is-active'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 8h7M8.5 12h1.5M12 12h1.5M15.5 12h.01M8.5 16h1.5M12 16h1.5M15.5 16h.01"/></svg>
+        <span>Расчёт</span>
+    </a>
+</nav>
+
+<button class="to-top" id="toTop" type="button" aria-label="Наверх">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+</th:block>
 
 <div th:fragment="flash" class="toast-stack" id="toastStack" aria-live="polite">
     <div class="toast-item toast-ok" th:if="${cartMessage}" th:text="${cartMessage}">Товар добавлен в корзину</div>
@@ -66,7 +118,7 @@
             <div class="footer-brand">
                 <a class="brand brand--light" th:href="@{/}">
                     <span class="brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+                        <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#5BE0AE"/><circle cx="30" cy="9" r="3" fill="#FFD28F"/></svg>
                     </span>
                     <span class="brand-text"><strong>АВТОКЕМПИНГ</strong><small>снаряжение для свободы</small></span>
                 </a>
@@ -91,7 +143,7 @@
             </div>
             <div class="footer-col">
                 <h4>Контакты</h4>
-                <a class="footer-phone" th:href="@{'tel:' + ${contacts.phoneHref}}" th:text="${contacts.phone}">+7 (383) 555-01-72</a>
+                <a class="footer-phone" th:href="@{'tel:' + ${contacts.phoneHref}}" th:text="${contacts.phone}">+7 (912) 530-95-93</a>
                 <a th:href="@{'mailto:' + ${contacts.email}}" th:text="${contacts.email}">hello@autokemping.ru</a>
                 <span th:text="${contacts.city} + ', ' + ${contacts.address}">Новосибирск, ул. Фабричная, 31</span>
                 <span th:text="${contacts.workHours}">Ежедневно 10:00 — 20:00</span>

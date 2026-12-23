@@ -63,10 +63,17 @@ IntelliJ IDEA, VS Code, Notepad++ или любом текстовом реда�
 | Боковое меню и общие блоки админки | `templates/fragments/admin.html` |
 | Изображения-заглушки товаров | `src/main/resources/static/img/*.svg` |
 | Стили 3D-конфигуратора и промо-блока на главной | `src/main/resources/static/css/app.css`, раздел «3D-конфигуратор» в конце файла |
+| Тёмно-зелёная «liquid glass» тема, стекло, снежинки | `src/main/resources/static/css/app.css` (блоки `:root`, «Новогодний снег», `@supports not (backdrop-filter)`), `static/js/app.js` (`initSnow`, `initSearch`, `initChrome`) |
+| Однофайловая версия: оболочка, демо-админка, сборка | `scripts/single/shell.html`, `scripts/single/demo.css`, `scripts/single/app-single.js`, `scripts/single/build.mjs` (пересборка: `node scripts/single/build.mjs` из корня проекта) |
 
-**Смена цветовой схемы:** откройте `app.css`, измените значения переменных:
-`--paper` (фон), `--ink` (текст), `--forest` (тёмно-зелёный), `--ember` (акцент),
-`--sand` (песочный). Они используются во всех компонентах.
+**Смена цветовой схемы:** откройте `app.css`, измените значения переменных в начале файла:
+`--bg` (фон `#04130E`), `--ink` (текст), `--forest` / `--forest-2` (хвойные тона), `--mint` / `--mint-2` / `--ember` (мятный акцент),
+`--amber` (янтарный вторичный), `--sand`, а также группу `--glass-*` (фон, границы, размытие и тени стеклянных поверхностей).
+`--paper` оставлен как псевдоним `--bg` для совместимости. Цвета SVG-иллюстраций меняются прямо в `static/img/*.svg`
+(градиент `akbg`, штрихи `#8CF2CD`, янтарные акценты `#F6B26B`).
+
+**Снежинки:** `initSnow()` в `static/js/app.js` (и его копия в `scripts/single/app-single.js`) создаёт `<canvas id="snowCanvas" class="snow-canvas">`,
+плотность и скорость flakes задаются в `resize()` / `makeFlake()`. Чтобы отключить снег совсем, уберите вызов `initSnow()` или скройте `.snow-canvas` в CSS.
 
 **Смена шрифтов:** подключение шрифтов — в `templates/fragments/layout.html` и
 `templates/fragments/admin.html` (ссылки Google Fonts), имена — в `--font-body` и

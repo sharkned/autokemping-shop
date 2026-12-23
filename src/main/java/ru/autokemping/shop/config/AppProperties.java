@@ -40,13 +40,13 @@ public class AppProperties {
     public static class Contacts {
         private String brand = "АВТОКЕМПИНГ";
         private String tagline = "Снаряжение для свободы";
-        private String phone = "+7 (383) 555-01-72";
-        private String phoneHref = "+73835550172";
+        private String phone = "+7 (912) 530-95-93";
+        private String phoneHref = "+79125309593";
         private String email = "hello@autokemping.ru";
         private String city = "Новосибирск";
         private String address = "ул. Фабричная, 31";
         private String workHours = "Ежедневно 10:00 — 20:00";
-        private String whatsapp = "";
+        private String whatsapp = "https://wa.me/79125309593";
         private String telegram = "";
         private String max = "";
         private String mapUrl = "";

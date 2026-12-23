@@ -5,9 +5,9 @@
        Данные каталога (те же 5 категорий и 12 товаров, что в DataSeeder)
        ============================================================ */
     const CONTACTS = {
-        phone: '+7 (383) 555-01-72', phoneHref: '+73835550172', email: 'hello@autokemping.ru',
+        phone: '+7 (912) 530-95-93', phoneHref: '+79125309593', email: 'hello@autokemping.ru',
         city: 'Новосибирск', address: 'ул. Фабричная, 31, склад №4', workHours: 'Ежедневно 10:00 — 20:00',
-        whatsapp: 'https://wa.me/73835550172', telegram: 'https://t.me/autokemping',
+        whatsapp: 'https://wa.me/79125309593', telegram: 'https://t.me/autokemping',
         max: 'https://max.ru/autokemping', mapUrl: 'https://yandex.ru/maps/?text=Новосибирск+Фабричная+31'
     };
     const FREE_FROM = 50000;
@@ -593,12 +593,21 @@
         }, 4200);
     }
 
+    function hideQuickSearch() {
+        const panel = $('#quickSearch');
+        const toggle = $('[data-search-toggle]');
+        if (panel) panel.hidden = true;
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('search-open');
+    }
+
     function initNav() {
         const toggle = $('[data-nav-toggle]');
         if (!toggle) return;
         toggle.addEventListener('click', () => {
             const open = document.body.classList.toggle('nav-open');
             toggle.setAttribute('aria-expanded', String(open));
+            if (open) hideQuickSearch();
         });
         $$('#mainNav a, #siteHeader .brand, #siteHeader .cart-btn').forEach((link) => link.addEventListener('click', () => {
             document.body.classList.remove('nav-open');
@@ -606,8 +615,210 @@
         }));
     }
 
-    function setActiveNav(key) {
+    /* Быстрый поиск в шапке */
+    function initSearch() {
+        const panel = $('#quickSearch');
+        const toggle = $('[data-search-toggle]');
+        const form = $('#quickSearchForm');
+        const input = $('#quickSearchInput');
+        if (!panel || !toggle || !form || !input) return;
+
+        const setOpen = (open) => {
+            panel.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            document.body.classList.toggle('search-open', open);
+            if (open) {
+                document.body.classList.remove('nav-open');
+                const navToggle = $('[data-nav-toggle]');
+                if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+                setTimeout(() => { try { input.focus(); } catch (e) { /* ignore */ } }, 40);
+            }
+        };
+
+        toggle.addEventListener('click', () => setOpen(panel.hidden));
+
+        const submit = () => {
+            const q = input.value.trim();
+            setOpen(false);
+            const target = '#/catalog' + (q ? '?q=' + encodeURIComponent(q) : '');
+            if (location.hash === target) router();
+            else location.hash = target;
+        };
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            submit();
+        });
+        $$('[data-search-q]', panel).forEach((btn) => {
+            btn.addEventListener('click', () => {
+                input.value = btn.dataset.searchQ || '';
+                submit();
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !panel.hidden) {
+                setOpen(false);
+                try { toggle.focus(); } catch (e) { /* ignore */ }
+            }
+        });
+        document.addEventListener('click', (event) => {
+            if (panel.hidden) return;
+            const target = event.target;
+            if (!target || !target.closest) return;
+            if (panel.contains(target) || toggle.contains(target)) return;
+            setOpen(false);
+        });
+    }
+
+    /* Шапка при скролле и кнопка «наверх» */
+    function initChrome() {
+        const header = $('#siteHeader');
+        const toTop = $('#toTop');
+        const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const y = window.scrollY || window.pageYOffset || 0;
+            if (header) header.classList.toggle('is-scrolled', y > 10);
+            if (toTop) toTop.classList.toggle('is-visible', y > 480);
+        };
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(update);
+        }, { passive: true });
+        update();
+        if (toTop) {
+            toTop.addEventListener('click', () => {
+                try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
+                catch (e) { window.scrollTo(0, 0); }
+            });
+        }
+    }
+
+    /* Бесконечный новогодний снег: лёгкий canvas-слой, не мешает кликам */
+    function initSnow() {
+        if (!document.body || document.body.classList.contains('admin-mode')) return;
+        const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (reduce) return;
+        let canvas = $('#snowCanvas');
+        if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'snowCanvas';
+            canvas.className = 'snow-canvas';
+            canvas.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(canvas);
+        }
+        const ctx = canvas.getContext && canvas.getContext('2d');
+        if (!ctx) return;
+        let w = 0, h = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+
+        const makeFlake = (fromTop) => {
+            const depth = Math.random();                 // 0 — далеко, 1 — близко
+            const near = depth > 0.78;
+            return {
+                x: Math.random() * (w + 60) - 30,
+                y: fromTop ? -12 - Math.random() * 40 : Math.random() * (h + 20) - 10,
+                r: near ? 1.6 + Math.random() * 1.7 : 0.6 + Math.random() * 1.1,
+                vy: near ? 26 + Math.random() * 26 : 12 + Math.random() * 20,
+                sway: near ? 14 + Math.random() * 22 : 8 + Math.random() * 16,
+                phase: Math.random() * Math.PI * 2,
+                rate: 0.5 + Math.random() * 1.1,
+                rot: Math.random() * Math.PI,
+                spin: (Math.random() - 0.5) * 0.9,
+                a: near ? 0.42 + Math.random() * 0.34 : 0.22 + Math.random() * 0.32,
+                near
+            };
+        };
+
+        const resize = () => {
+            dpr = Math.min(2, window.devicePixelRatio || 1);
+            w = window.innerWidth || 1000;
+            h = window.innerHeight || 700;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = Math.max(34, Math.min(86, Math.round((w / 18) + 18)));
+            if (flakes.length > count) flakes.length = count;
+            while (flakes.length < count) flakes.push(makeFlake(false));
+            flakes.forEach((f) => { if (f.x > w + 30) f.x = Math.random() * w; });
+        };
+
+        const drawFlake = (f) => {
+            ctx.save();
+            ctx.translate(f.x, f.y);
+            if (f.near) {
+                ctx.rotate(f.rot);
+                ctx.strokeStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
+                ctx.lineWidth = 0.9;
+                ctx.lineCap = 'round';
+                const R = f.r * 1.9;
+                for (let i = 0; i < 3; i++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath();
+                    ctx.moveTo(-R, 0);
+                    ctx.lineTo(R, 0);
+                    ctx.stroke();
+                    // маленькие «веточки» на концах
+                    ctx.beginPath();
+                    ctx.moveTo(R * 0.55, 0);
+                    ctx.lineTo(R * 0.82, -R * 0.32);
+                    ctx.moveTo(R * 0.55, 0);
+                    ctx.lineTo(R * 0.82, R * 0.32);
+                    ctx.stroke();
+                }
+            } else {
+                ctx.fillStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(0, 0, f.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        };
+
+        const frame = (now) => {
+            raf = window.requestAnimationFrame(frame);
+            if (document.body.classList.contains('admin-mode')) { last = 0; return; }
+            const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+            last = now;
+            ctx.clearRect(0, 0, w, h);
+            for (const f of flakes) {
+                f.y += f.vy * dt;
+                f.phase += f.rate * dt * 1.5;
+                f.rot += f.spin * dt;
+                f.x += Math.sin(f.phase) * f.sway * dt + (5 * dt);
+                if (f.y > h + 14) {
+                    f.y = -12 - Math.random() * 30;
+                    f.x = Math.random() * (w + 60) - 30;
+                }
+                if (f.x < -40) f.x = w + 30;
+                if (f.x > w + 40) f.x = -30;
+                drawFlake(f);
+            }
+        };
+
+        resize();
+        window.addEventListener('resize', resize);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (raf) { window.cancelAnimationFrame(raf); raf = 0; last = 0; }
+            } else if (!raf) {
+                last = 0;
+                raf = window.requestAnimationFrame(frame);
+            }
+        });
+        raf = window.requestAnimationFrame(frame);
+    }
+
+    function setActiveNav(key, path) {
         $$('#mainNav a').forEach((a) => a.classList.toggle('is-active', a.dataset.nav === key));
+        let tab = key;
+        if (path === '/cart' || path === '/checkout' || path === '/order-success') tab = 'cart';
+        $$('.mobile-tabbar a').forEach((a) => {
+            const t = a.dataset.nav || a.dataset.tab || '';
+            const active = !!tab && t === tab;
+            a.classList.toggle('is-active', active);
+            if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
     }
 
     /* ============================================================
@@ -908,6 +1119,8 @@
         const disc = discountOf(p);
         const old = oldPriceOf(p);
         const related = visibleProducts().filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3);
+        const inCartLine = cartLines().find((x) => x.id === p.id);
+        const inCartQty = inCartLine ? inCartLine.qty : 0;
         const specs = [];
         if (p.sku) specs.push(['Артикул', p.sku]);
         if (cat) specs.push(['Категория', cat.name]);
@@ -949,7 +1162,7 @@
                             <div class="qty-control" data-qty>
                                 <button type="button" data-qty-step="-1" aria-label="Уменьшить количество">−</button>
                                 <input type="number" name="quantity" value="1" min="1" max="${p.stock}" aria-label="Количество">
-                                <button type="button" data-qty-step="1" aria-label="Увеличить количество">+</button>
+                                <button type="button" data-qty-step="1" aria-label="Увеличить количество" ${inCartQty >= p.stock ? 'disabled' : ''}>+</button>
                             </div>
                             <button class="btn-x btn-ember" type="submit">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>
@@ -1102,6 +1315,7 @@
                 message: 'Укажите город получателя.'
             });
         } else {
+
             const price = 450 + 120 * weight;
             options.push({
                 id: 'pochta', title: 'Почта России', description: 'Доставка в отделение по всей России, 3–7 дней.',
@@ -1708,7 +1922,7 @@
         return `<svg class="admin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ADMIN_ICONS[name] || ''}</svg>`;
     }
     function adminBrandMark() {
-        return `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg></span>`;
+        return `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#5BE0AE"/><circle cx="30" cy="9" r="3" fill="#FFD28F"/></svg></span>`;
     }
     function compactRub(v) {
         const n = Number(v) || 0;
@@ -1757,7 +1971,6 @@
                     <div class="nav-sep">Продажи</div>
                     ${item('orders', '#/admin/orders', 'Заказы', 'orders', newOrders)}
                     ${item('quotes', '#/admin/quotes', 'Заявки на расчёт', 'quotes', newQuotes)}
-                    <div class="nav-sep">Система</div>
                     ${item('settings', '#/admin/settings', 'Настройки и данные', 'settings')}
                 </nav>
                 <div class="admin-side-foot">
@@ -3169,10 +3382,11 @@
         document.body.classList.toggle('admin-mode', !!bodyClass);
         document.body.classList.toggle('admin-body', !!bodyClass);
         syncFooterCategories();
-        setActiveNav(nav);
+        setActiveNav(nav, path);
         document.body.classList.remove('nav-open');
         const toggle = $('[data-nav-toggle]');
         if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        hideQuickSearch();
         const keepY = window.__keepScrollY;
         window.__keepScrollY = null;
         window.scrollTo(0, typeof keepY === 'number' ? keepY : 0);
@@ -3243,6 +3457,9 @@
     loadOrders();
     loadQuotes();
     initNav();
+    initSearch();
+    initChrome();
+    initSnow();
     updateCartBadge(false);
     if (!location.hash) location.replace('#/');
     window.addEventListener('hashchange', router);

@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
-  <rect width="800" height="620" fill="#F2EDE2"/>
-  <circle cx="150" cy="140" r="64" fill="#E9DFC9"/>
-  <path d="M0 520h800v100H0z" fill="#E2DCCD"/>
-  <g fill="none" stroke="#123528" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="akbg" cx="74%" cy="10%" r="96%"><stop offset="0" stop-color="#1D5A45"/><stop offset=".52" stop-color="#0E2E23"/><stop offset="1" stop-color="#071C15"/></radialGradient></defs>
+  <rect width="800" height="620" fill="url(#akbg)"/>
+  <circle cx="150" cy="140" r="64" fill="#39B98B" opacity=".3"/>
+  <path d="M0 520h800v100H0z" fill="#0A231A"/>
+  <g fill="none" stroke="#8CF2CD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
     <rect x="280" y="210" width="240" height="300" rx="34"/>
     <path d="M330 210v-30h140v30"/>
     <path d="M280 300h240"/>
@@ -10,8 +11,8 @@
     <path d="M360 390h80"/>
     <path d="M540 380c40 0 40 60 0 60"/>
   </g>
-  <path d="M340 340c20-24 60-24 80 0s60 24 80 0" fill="none" stroke="#C9663A" stroke-width="8" stroke-linecap="round"/>
-  <path d="M400 420c22 18 22 38 0 54-22-16-22-36 0-54Z" fill="#52705A"/>
-  <rect x="290" y="60" width="220" height="44" rx="22" fill="#123528"/>
-  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#E9DFC9" letter-spacing="2">WATER 20L</text>
+  <path d="M340 340c20-24 60-24 80 0s60 24 80 0" fill="none" stroke="#F6B26B" stroke-width="8" stroke-linecap="round"/>
+  <path d="M400 420c22 18 22 38 0 54-22-16-22-36 0-54Z" fill="#2E8A6A"/>
+  <rect x="290" y="60" width="220" height="44" rx="22" fill="#0B3225" stroke="#3E9C7C" stroke-opacity=".6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#DDF7EC" letter-spacing="2">WATER 20L</text>
 </svg>

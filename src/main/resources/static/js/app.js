@@ -65,17 +65,207 @@
     }
 
     /* ---------- Меню ---------- */
+    function hideQuickSearch() {
+        const panel = $('#quickSearch');
+        const toggle = $('[data-search-toggle]');
+        if (panel) panel.hidden = true;
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('search-open');
+    }
+
     function initNav() {
         const toggle = $('[data-nav-toggle]');
         if (!toggle) return;
         toggle.addEventListener('click', () => {
             const open = document.body.classList.toggle('nav-open');
             toggle.setAttribute('aria-expanded', String(open));
+            if (open) hideQuickSearch();
         });
         $$('#mainNav a').forEach((link) => link.addEventListener('click', () => {
             document.body.classList.remove('nav-open');
             toggle.setAttribute('aria-expanded', 'false');
         }));
+    }
+
+    /* ---------- Быстрый поиск в шапке ---------- */
+    function initSearch() {
+        const panel = $('#quickSearch');
+        const toggle = $('[data-search-toggle]');
+        const form = $('#quickSearchForm');
+        const input = $('#quickSearchInput');
+        if (!panel || !toggle || !form || !input) return;
+
+        const setOpen = (open) => {
+            panel.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            document.body.classList.toggle('search-open', open);
+            if (open) {
+                document.body.classList.remove('nav-open');
+                const navToggle = $('[data-nav-toggle]');
+                if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+                setTimeout(() => { try { input.focus(); } catch (e) { /* ignore */ } }, 40);
+            }
+        };
+
+        toggle.addEventListener('click', () => setOpen(panel.hidden));
+        $$('[data-search-q]', panel).forEach((btn) => {
+            btn.addEventListener('click', () => {
+                input.value = btn.dataset.searchQ || '';
+                form.submit();
+            });
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !panel.hidden) {
+                setOpen(false);
+                try { toggle.focus(); } catch (e) { /* ignore */ }
+            }
+        });
+        document.addEventListener('click', (event) => {
+            if (panel.hidden) return;
+            const target = event.target;
+            if (!target || !target.closest) return;
+            if (panel.contains(target) || toggle.contains(target)) return;
+            setOpen(false);
+        });
+    }
+
+    /* ---------- Шапка при скролле и кнопка «наверх» ---------- */
+    function initChrome() {
+        const header = $('#siteHeader');
+        const toTop = $('#toTop');
+        const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        let ticking = false;
+        const update = () => {
+            ticking = false;
+            const y = window.scrollY || window.pageYOffset || 0;
+            if (header) header.classList.toggle('is-scrolled', y > 10);
+            if (toTop) toTop.classList.toggle('is-visible', y > 480);
+        };
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(update);
+        }, { passive: true });
+        update();
+        if (toTop) {
+            toTop.addEventListener('click', () => {
+                try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
+                catch (e) { window.scrollTo(0, 0); }
+            });
+        }
+    }
+
+    /* ---------- Новогодний снег: бесконечные маленькие снежинки ---------- */
+    function initSnow() {
+        if (!document.body || document.body.classList.contains('admin-mode')) return;
+        const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (reduce) return;
+        let canvas = $('#snowCanvas');
+        if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'snowCanvas';
+            canvas.className = 'snow-canvas';
+            canvas.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(canvas);
+        }
+        const ctx = canvas.getContext && canvas.getContext('2d');
+        if (!ctx) return;
+        let w = 0, h = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+
+        const makeFlake = (fromTop) => {
+            const depth = Math.random();
+            const near = depth > 0.78;
+            return {
+                x: Math.random() * (w + 60) - 30,
+                y: fromTop ? -12 - Math.random() * 40 : Math.random() * (h + 20) - 10,
+                r: near ? 1.6 + Math.random() * 1.7 : 0.6 + Math.random() * 1.1,
+                vy: near ? 26 + Math.random() * 26 : 12 + Math.random() * 20,
+                sway: near ? 14 + Math.random() * 22 : 8 + Math.random() * 16,
+                phase: Math.random() * Math.PI * 2,
+                rate: 0.5 + Math.random() * 1.1,
+                rot: Math.random() * Math.PI,
+                spin: (Math.random() - 0.5) * 0.9,
+                a: near ? 0.42 + Math.random() * 0.34 : 0.22 + Math.random() * 0.32,
+                near: near
+            };
+        };
+
+        const resize = () => {
+            dpr = Math.min(2, window.devicePixelRatio || 1);
+            w = window.innerWidth || 1000;
+            h = window.innerHeight || 700;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = Math.max(34, Math.min(86, Math.round((w / 18) + 18)));
+            if (flakes.length > count) flakes.length = count;
+            while (flakes.length < count) flakes.push(makeFlake(false));
+            flakes.forEach((f) => { if (f.x > w + 30) f.x = Math.random() * w; });
+        };
+
+        const drawFlake = (f) => {
+            ctx.save();
+            ctx.translate(f.x, f.y);
+            if (f.near) {
+                ctx.rotate(f.rot);
+                ctx.strokeStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
+                ctx.lineWidth = 0.9;
+                ctx.lineCap = 'round';
+                const R = f.r * 1.9;
+                for (let i = 0; i < 3; i++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath();
+                    ctx.moveTo(-R, 0);
+                    ctx.lineTo(R, 0);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(R * 0.55, 0);
+                    ctx.lineTo(R * 0.82, -R * 0.32);
+                    ctx.moveTo(R * 0.55, 0);
+                    ctx.lineTo(R * 0.82, R * 0.32);
+                    ctx.stroke();
+                }
+            } else {
+                ctx.fillStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(0, 0, f.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        };
+
+        const frame = (now) => {
+            raf = window.requestAnimationFrame(frame);
+            if (document.body.classList.contains('admin-mode')) { last = 0; return; }
+            const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+            last = now;
+            ctx.clearRect(0, 0, w, h);
+            for (const f of flakes) {
+                f.y += f.vy * dt;
+                f.phase += f.rate * dt * 1.5;
+                f.rot += f.spin * dt;
+                f.x += Math.sin(f.phase) * f.sway * dt + (5 * dt);
+                if (f.y > h + 14) {
+                    f.y = -12 - Math.random() * 30;
+                    f.x = Math.random() * (w + 60) - 30;
+                }
+                if (f.x < -40) f.x = w + 30;
+                if (f.x > w + 40) f.x = -30;
+                drawFlake(f);
+            }
+        };
+
+        resize();
+        window.addEventListener('resize', resize);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (raf) { window.cancelAnimationFrame(raf); raf = 0; last = 0; }
+            } else if (!raf) {
+                last = 0;
+                raf = window.requestAnimationFrame(frame);
+            }
+        });
+        raf = window.requestAnimationFrame(frame);
     }
 
     /* ---------- Счётчик корзины ---------- */
@@ -284,6 +474,9 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initNav();
+        initSearch();
+        initChrome();
+        initSnow();
         initToasts();
         initCartForms();
         initQty();

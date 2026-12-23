@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' — Админка Автокемпинг'">Админка</title>
+    <meta name="theme-color" content="#04130E">
     <meta name="csrf" th:content="${_csrf.token}">
     <meta name="csrf-header" th:content="${_csrf.headerName}">
     <link rel="icon" th:href="@{/img/favicon.svg}" type="image/svg+xml">
@@ -19,7 +20,7 @@
 <aside th:fragment="sidebar(active)" class="admin-side">
     <a class="admin-brand" th:href="@{/admin}">
         <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#C9663A"/><circle cx="30" cy="9" r="3" fill="#E9DFC9"/></svg>
+            <svg viewBox="0 0 40 40" fill="none"><path d="M4 31 15.5 11 22 21l4.5-7L36 31H4Z" fill="currentColor"/><path d="M17.5 31 23 21l4 6.5L29.5 31h-12Z" fill="#5BE0AE"/><circle cx="30" cy="9" r="3" fill="#FFD28F"/></svg>
         </span>
         <span><strong>АВТОКЕМПИНГ</strong><small>Панель управления</small></span>
     </a>

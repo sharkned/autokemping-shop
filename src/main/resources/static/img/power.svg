@@ -1,16 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
-  <rect width="800" height="620" fill="#F2EDE2"/>
-  <circle cx="640" cy="140" r="70" fill="#E9DFC9"/>
-  <path d="M0 520h800v100H0z" fill="#E2DCCD"/>
-  <g fill="none" stroke="#123528" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <defs><radialGradient id="akbg" cx="74%" cy="10%" r="96%"><stop offset="0" stop-color="#1D5A45"/><stop offset=".52" stop-color="#0E2E23"/><stop offset="1" stop-color="#071C15"/></radialGradient></defs>
+  <rect width="800" height="620" fill="url(#akbg)"/>
+  <circle cx="640" cy="140" r="70" fill="#39B98B" opacity=".3"/>
+  <path d="M0 520h800v100H0z" fill="#0A231A"/>
+  <g fill="none" stroke="#8CF2CD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
     <rect x="240" y="230" width="320" height="270" rx="24"/>
     <path d="M310 230v-40h180v40"/>
     <rect x="290" y="290" width="220" height="90" rx="12"/>
     <path d="M330 380v70M470 380v70"/>
   </g>
-  <rect x="310" y="308" width="140" height="22" rx="8" fill="#C9663A"/>
-  <rect x="310" y="344" width="180" height="14" rx="7" fill="#52705A"/>
-  <path d="M580 360l30 60 30-60" fill="none" stroke="#C9663A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="290" y="60" width="220" height="44" rx="22" fill="#123528"/>
-  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#E9DFC9" letter-spacing="2">1000 W·H</text>
+  <rect x="310" y="308" width="140" height="22" rx="8" fill="#F6B26B"/>
+  <rect x="310" y="344" width="180" height="14" rx="7" fill="#2E8A6A"/>
+  <path d="M580 360l30 60 30-60" fill="none" stroke="#F6B26B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="290" y="60" width="220" height="44" rx="22" fill="#0B3225" stroke="#3E9C7C" stroke-opacity=".6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#DDF7EC" letter-spacing="2">1000 W·H</text>
 </svg>
