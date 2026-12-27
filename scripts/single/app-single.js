@@ -695,6 +695,56 @@
         }
     }
 
+    /* Плавное появление блоков при прокрутке */
+    const REVEAL_SELECTOR = '.section-head, .cat-card, .product-card, .feature, .info-card, .constructor-promo, .cta-band, ' +
+        '.messenger-card, .map-card, .faq-item, .delivery-card, .contact-card, .quote-side > *, .product-extra > *';
+    let revealObserver = null;
+
+    function initReveal() {
+        if (!document.body || document.body.classList.contains('admin-mode')) return;
+        const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (reduce || !('IntersectionObserver' in window)) return;
+        const root = app || document;
+        const els = $$(REVEAL_SELECTOR, root).filter((el) => !el.hasAttribute('data-reveal') &&
+            !el.closest('.site-header, .site-footer, .mobile-tabbar, .toast-stack, .admin-shell'));
+        if (!els.length) return;
+
+        document.documentElement.classList.add('ak-reveal');
+        if (!revealObserver) {
+            revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-revealed');
+                    revealObserver.unobserve(entry.target);
+                });
+            }, { rootMargin: '0px 0px -7% 0px', threshold: 0.06 });
+        }
+
+        const vh = window.innerHeight || 800;
+        els.forEach((el) => {
+            el.setAttribute('data-reveal', '');
+            const parent = el.parentElement;
+            if (parent) {
+                const siblings = Array.prototype.filter.call(parent.children, (c) => els.indexOf(c) !== -1);
+                const idx = siblings.indexOf(el);
+                if (idx > 0) el.style.setProperty('--reveal-delay', Math.min(idx, 6) * 60 + 'ms');
+            }
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) return;
+            // Всё, что уже в кадре или выше него, показываем сразу — без мигания при перерисовке
+            if (rect.top < vh * 0.98) el.classList.add('is-revealed');
+            else revealObserver.observe(el);
+        });
+
+        // Страховка: если наблюдатель не сработал, показать блоки в пределах экрана
+        window.setTimeout(() => {
+            $$('[data-reveal]:not(.is-revealed)', root).forEach((el) => {
+                const r = el.getBoundingClientRect();
+                if (r.top < (window.innerHeight || 800) && r.bottom > -40) el.classList.add('is-revealed');
+            });
+        }, 1000);
+    }
+
     /* Бесконечный новогодний снег: лёгкий canvas-слой, не мешает кликам */
     function initSnow() {
         if (!document.body || document.body.classList.contains('admin-mode')) return;
@@ -3304,6 +3354,8 @@
         col.innerHTML = '<h4>Каталог</h4>' + (links || '<a href="#/catalog">Весь каталог</a>');
     }
 
+    let lastRenderedPath = '';
+
     function router() {
         if (typeof window.__ctorDispose === 'function') {
             try { window.__ctorDispose(); } catch (e) { /* ignore */ }
@@ -3312,6 +3364,8 @@
         const qi = raw.indexOf('?');
         const path = qi >= 0 ? raw.slice(0, qi) : raw;
         const params = new URLSearchParams(qi >= 0 ? raw.slice(qi + 1) : '');
+        const pathChanged = lastRenderedPath !== path;
+        lastRenderedPath = path;
 
         let html = '';
         let title = 'Автокемпинг';
@@ -3389,11 +3443,24 @@
         hideQuickSearch();
         const keepY = window.__keepScrollY;
         window.__keepScrollY = null;
+        // Мгновенный сброс скролла при смене страницы (плавность даёт анимация входа #app)
+        const rootEl = document.documentElement;
+        const prevBehavior = rootEl.style.scrollBehavior;
+        rootEl.style.scrollBehavior = 'auto';
         window.scrollTo(0, typeof keepY === 'number' ? keepY : 0);
+        rootEl.style.scrollBehavior = prevBehavior;
+        if (pathChanged && !bodyClass) {
+            app.classList.remove('page-enter');
+            void app.offsetWidth;
+            app.classList.add('page-enter');
+        } else if (bodyClass) {
+            app.classList.remove('page-enter');
+        }
         updateCartBadge(false);
         if (after) {
             try { after(); } catch (e) { console.error(e); }
         }
+        initReveal();
     }
 
     /* Выход из демо-панели — делегированный обработчик для всех страниц админки */

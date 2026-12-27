@@ -64,6 +64,7 @@ IntelliJ IDEA, VS Code, Notepad++ или любом текстовом реда�
 | Изображения-заглушки товаров | `src/main/resources/static/img/*.svg` |
 | Стили 3D-конфигуратора и промо-блока на главной | `src/main/resources/static/css/app.css`, раздел «3D-конфигуратор» в конце файла |
 | Тёмно-зелёная «liquid glass» тема, стекло, снежинки | `src/main/resources/static/css/app.css` (блоки `:root`, «Новогодний снег», `@supports not (backdrop-filter)`), `static/js/app.js` (`initSnow`, `initSearch`, `initChrome`) |
+| Плавность: вход страниц, появление блоков при прокрутке, hero | `src/main/resources/static/css/app.css` (блок «Плавность…», переменные `--ease-out` / `--ease-soft` / `--ease-spring`), `static/js/app.js` (`initReveal`), `scripts/single/app-single.js` (`initReveal`, класс `page-enter` в `router`) |
 | Однофайловая версия: оболочка, демо-админка, сборка | `scripts/single/shell.html`, `scripts/single/demo.css`, `scripts/single/app-single.js`, `scripts/single/build.mjs` (пересборка: `node scripts/single/build.mjs` из корня проекта) |
 
 **Смена цветовой схемы:** откройте `app.css`, измените значения переменных в начале файла:
@@ -74,6 +75,12 @@ IntelliJ IDEA, VS Code, Notepad++ или любом текстовом реда�
 
 **Снежинки:** `initSnow()` в `static/js/app.js` (и его копия в `scripts/single/app-single.js`) создаёт `<canvas id="snowCanvas" class="snow-canvas">`,
 плотность и скорость flakes задаются в `resize()` / `makeFlake()`. Чтобы отключить снег совсем, уберите вызов `initSnow()` или скройте `.snow-canvas` в CSS.
+
+**Плавность:** скорость и стиль переходов задают переменные `--ease-out`, `--ease-soft`, `--ease-spring` в `:root` (`app.css`).
+Какие блоки появляются при прокрутке, перечислено в `REVEAL_SELECTOR` в `initReveal()` (`app.js` и `app-single.js`);
+длительность и сдвиг — в правиле `html.ak-reveal [data-reveal]`, задержка каскада — в `--reveal-delay` (шаг 60 мс).
+В однофайловой версии смена страницы сопровождается анимацией `#app.page-enter` (класс добавляется в `router()` только при смене пути,
+чтобы перерисовка корзины при изменении количества не мигала). При `prefers-reduced-motion: reduce` анимации и плавный скролл отключаются.
 
 **Смена шрифтов:** подключение шрифтов — в `templates/fragments/layout.html` и
 `templates/fragments/admin.html` (ссылки Google Fonts), имена — в `--font-body` и

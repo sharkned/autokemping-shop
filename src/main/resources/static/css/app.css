@@ -51,12 +51,18 @@
     --shadow-md: var(--glass-shadow);
     --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-display: 'Unbounded', 'Manrope', system-ui, sans-serif;
+
+    /* Кривые анимаций: мягкий выезд, интерфейсные переходы, лёгкий «пружинный» отклик */
+    --ease-out: cubic-bezier(.22, .8, .28, 1);
+    --ease-soft: cubic-bezier(.4, 0, .2, 1);
+    --ease-spring: cubic-bezier(.34, 1.3, .5, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 88px;
     scrollbar-color: rgba(125, 245, 196, .32) rgba(4, 19, 14, .6);
     background-color: #04130E;
     background-image:
@@ -190,12 +196,12 @@ ul { margin: 0; padding: 0; list-style: none; }
     font-weight: 800;
     line-height: 1.2;
     cursor: pointer;
-    transition: transform .18s ease, background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, filter .2s ease;
+    transition: transform .28s var(--ease-out), background .25s var(--ease-soft), color .25s var(--ease-soft), border-color .25s var(--ease-soft), box-shadow .28s var(--ease-soft), filter .25s var(--ease-soft);
     white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
 }
-.btn-x:hover { transform: translateY(-1px); }
-.btn-x:active { transform: translateY(0) scale(.99); }
+.btn-x:hover { transform: translateY(-2px); }
+.btn-x:active { transform: translateY(0) scale(.97); transition-duration: .1s; }
 .btn-x svg { width: 18px; height: 18px; flex: none; }
 .btn-ember {
     background: linear-gradient(135deg, #B9FFE7 0%, #6BEFBE 48%, #34D39D 100%);
@@ -424,7 +430,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     -webkit-backdrop-filter: blur(26px) saturate(160%);
     backdrop-filter: blur(26px) saturate(160%);
     box-shadow: 0 34px 54px -30px rgba(0, 0, 0, .9);
-    animation: search-in .22s ease both;
+    animation: search-in .26s var(--ease-out) both;
 }
 .quick-search[hidden] { display: none !important; }
 @keyframes search-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
@@ -496,7 +502,7 @@ body.admin-mode .snow-canvas { display: none; }
     opacity: 0;
     pointer-events: none;
     transform: translateY(10px) scale(.94);
-    transition: opacity .22s ease, transform .22s ease, border-color .2s ease, background .2s ease;
+    transition: opacity .28s var(--ease-soft), transform .34s var(--ease-out), border-color .25s var(--ease-soft), background .25s var(--ease-soft);
 }
 .to-top.is-visible { opacity: 1; pointer-events: auto; transform: none; }
 .to-top:hover { border-color: rgba(125, 245, 196, .6); background: linear-gradient(155deg, rgba(24, 70, 54, .92), rgba(8, 30, 22, .94)); }
@@ -686,8 +692,9 @@ body.admin-mode .snow-canvas { display: none; }
     color: var(--ink);
     min-height: 205px;
     overflow: hidden;
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    transition: transform .38s var(--ease-out), box-shadow .38s var(--ease-soft), border-color .3s var(--ease-soft);
 }
+.cat-card:active { transform: translateY(-2px) scale(.985); transition-duration: .12s; }
 .cat-card::before {
     content: '';
     position: absolute;
@@ -738,8 +745,9 @@ body.admin-mode .snow-canvas { display: none; }
     background: var(--glass-bg);
     border-radius: var(--radius);
     overflow: hidden;
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    transition: transform .38s var(--ease-out), box-shadow .38s var(--ease-soft), border-color .3s var(--ease-soft);
 }
+.product-card:active { transform: translateY(-2px) scale(.988); transition-duration: .12s; }
 .product-card:hover {
     transform: translateY(-6px);
     border-color: rgba(125, 245, 196, .42);
@@ -1362,6 +1370,38 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 .error-card p { color: var(--ink-soft); margin-top: 12px; }
 .error-card .btn-x { margin-top: 26px; }
 
+/* ---------- Плавность: вход страницы, hero и появление блоков при прокрутке ---------- */
+@keyframes page-in {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+#app.page-enter { animation: page-in .42s var(--ease-out) backwards; }
+
+@keyframes hero-in {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.hero-copy > * { animation: hero-in .7s var(--ease-out) both; }
+.hero-copy > *:nth-child(1) { animation-delay: .04s; }
+.hero-copy > *:nth-child(2) { animation-delay: .1s; }
+.hero-copy > *:nth-child(3) { animation-delay: .16s; }
+.hero-copy > *:nth-child(4) { animation-delay: .22s; }
+.hero-copy > *:nth-child(5) { animation-delay: .28s; }
+.hero-copy > *:nth-child(n+6) { animation-delay: .32s; }
+.hero-visual { animation: hero-in .85s var(--ease-out) .14s both; }
+
+/* Плавное появление блоков: включает JS-класс ak-reveal, без JS контент виден сразу.
+   Используем отдельные свойства translate/opacity, чтобы не конфликтовать с hover-трансформами карточек. */
+html.ak-reveal [data-reveal] {
+    opacity: 0;
+    translate: 0 22px;
+    transition: opacity .65s var(--ease-out) var(--reveal-delay, 0ms), translate .7s var(--ease-out) var(--reveal-delay, 0ms);
+}
+html.ak-reveal [data-reveal].is-revealed {
+    opacity: 1;
+    translate: 0 0;
+}
+
 /* ---------- Запасной вариант без backdrop-filter ---------- */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     :root {
@@ -1408,7 +1448,7 @@ textarea.form-control { min-height: 112px; resize: vertical; }
         transform: translateY(-12px);
         opacity: 0;
         pointer-events: none;
-        transition: transform .22s ease, opacity .22s ease;
+        transition: transform .32s var(--ease-out), opacity .26s var(--ease-soft);
         margin-left: 0;
         max-height: calc(100dvh - 78px);
         overflow-y: auto;
@@ -1427,7 +1467,7 @@ textarea.form-control { min-height: 112px; resize: vertical; }
     .product-gallery, .summary-card, .checkout-summary, .quote-side, .filter-card { position: static; }
     .catalog-layout { grid-template-columns: minmax(0, 1fr); }
     .filter-card { display: none; }
-    .filter-card.is-open { display: block; animation: search-in .2s ease both; }
+    .filter-card.is-open { display: block; animation: search-in .24s var(--ease-out) both; }
     .filter-mobile-toggle { display: inline-flex; }
     .cta-band { grid-template-columns: minmax(0, 1fr); }
     .cta-actions { flex-direction: row; flex-wrap: wrap; }
@@ -1549,6 +1589,8 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     body::before { animation: none; }
+    #app.page-enter, .hero-copy > *, .hero-visual { animation: none !important; }
+    html.ak-reveal [data-reveal] { opacity: 1 !important; translate: none !important; transition: none !important; }
 }
 
 /* ============================================================
