@@ -1252,9 +1252,25 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 .quote-side .info-card + .info-card { margin-top: 16px; }
 .quote-benefits { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; }
 .quote-benefit { display: flex; gap: 14px; align-items: flex-start; }
-.quote-benefit-num { width: 34px; height: 34px; border-radius: 50%; background: rgba(125, 245, 196, .12); border: 1px solid rgba(125, 245, 196, .3); display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: var(--mint); flex: none; }
+.quote-benefit > div { min-width: 0; }
+.quote-benefit .quote-benefit-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(125, 245, 196, .12);
+    border: 1px solid rgba(125, 245, 196, .3);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: .82rem;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    color: var(--mint);
+    flex: none;
+}
 .quote-benefit strong { display: block; font-size: .94rem; }
-.quote-benefit span { display: block; font-size: .84rem; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.quote-benefit > div > span { display: block; font-size: .84rem; color: var(--muted); line-height: 1.5; margin-top: 2px; }
 
 /* ---------- Страница доставки ---------- */
 .delivery-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
