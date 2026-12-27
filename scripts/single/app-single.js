@@ -479,6 +479,10 @@
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const money = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
     const rub = (v) => money.format(Number(v) || 0) + ' ₽';
+    /* Цены на витрине — «от N ₽»: точной цены нет, стоимость подтверждает менеджер.
+       Поставьте false, чтобы вернуть точные цены, зачёркнутые старые цены и скидки. */
+    const PRICE_FROM = true;
+    const rubFrom = (v) => (PRICE_FROM ? 'от ' : '') + rub(v);
     const plural = (n, one, few, many) => {
         const a = Math.abs(n) % 100, b = a % 10;
         if (a > 10 && a < 20) return many;
@@ -495,7 +499,7 @@
     const categoryName = (slug) => { const c = catBySlug(slug); return c ? c.name : 'Без категории'; };
     const orderStatusBadge = (code) => { const s = ORDER_STATUS_MAP[code] || ORDER_STATUS_MAP.NEW; return `<span class="status-badge" data-style="${s.style}">${esc(s.label)}</span>`; };
     const quoteStatusBadge = (code) => { const s = QUOTE_STATUS_MAP[code] || QUOTE_STATUS_MAP.NEW; return `<span class="status-badge" data-style="${s.style}">${esc(s.label)}</span>`; };
-    const oldPriceOf = (p) => (p.oldPrice && p.oldPrice > p.price ? p.oldPrice : null);
+    const oldPriceOf = (p) => (!PRICE_FROM && p.oldPrice && p.oldPrice > p.price ? p.oldPrice : null);
     const discountOf = (p) => { const o = oldPriceOf(p); return o ? Math.round((1 - p.price / o) * 100) : 0; };
     const tpl = (id) => { const el = document.getElementById(id); return el ? el.innerHTML : ''; };
     const numOrNull = (v) => { if (v === null || v === undefined || String(v).trim() === '') return null; const n = Number(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
@@ -746,6 +750,9 @@
     }
 
     /* Бесконечный новогодний снег: лёгкий canvas-слой, не мешает кликам */
+    /* Бесконечный новогодний снег: лёгкий canvas-слой, не мешает кликам.
+       Оптимизация: готовые спрайты вместо stroke() каждый кадр, ~30 fps, DPR 1,
+       меньше снежинок, пауза в админке и при скрытой вкладке. */
     function initSnow() {
         if (!document.body || document.body.classList.contains('admin-mode')) return;
         const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -758,17 +765,57 @@
             canvas.setAttribute('aria-hidden', 'true');
             document.body.appendChild(canvas);
         }
-        const ctx = canvas.getContext && canvas.getContext('2d');
+        const ctx = canvas.getContext && canvas.getContext('2d', { alpha: true });
         if (!ctx) return;
-        let w = 0, h = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+        let w = 0, h = 0, flakes = [], raf = 0, last = 0, lastDraw = 0;
+        const FRAME_MS = 1000 / 30;
+        const FAR = 0, NEAR = 1;
+
+        /* Спрайты рисуются один раз в 2x и дальше только масштабируются */
+        const makeSprite = (size, draw) => {
+            const c = document.createElement('canvas');
+            c.width = c.height = size * 2;
+            const g = c.getContext('2d');
+            g.scale(2, 2);
+            g.translate(size / 2, size / 2);
+            draw(g, size);
+            return c;
+        };
+        const dotSprite = makeSprite(16, (g, size) => {
+            const grad = g.createRadialGradient(0, 0, 0, 0, 0, size / 2);
+            grad.addColorStop(0, 'rgba(226, 255, 244, 1)');
+            grad.addColorStop(0.3, 'rgba(226, 255, 244, .95)');
+            grad.addColorStop(0.55, 'rgba(226, 255, 244, .3)');
+            grad.addColorStop(1, 'rgba(226, 255, 244, 0)');
+            g.fillStyle = grad;
+            g.beginPath();
+            g.arc(0, 0, size / 2, 0, Math.PI * 2);
+            g.fill();
+        });
+        const starSprite = makeSprite(32, (g) => {
+            g.strokeStyle = 'rgba(226, 255, 244, 1)';
+            g.lineWidth = 1.6;
+            g.lineCap = 'round';
+            const R = 13;
+            for (let i = 0; i < 3; i++) {
+                g.rotate(Math.PI / 3);
+                g.beginPath();
+                g.moveTo(-R, 0);
+                g.lineTo(R, 0);
+                g.moveTo(R * 0.55, 0);
+                g.lineTo(R * 0.82, -R * 0.32);
+                g.moveTo(R * 0.55, 0);
+                g.lineTo(R * 0.82, R * 0.32);
+                g.stroke();
+            }
+        });
 
         const makeFlake = (fromTop) => {
-            const depth = Math.random();                 // 0 — далеко, 1 — близко
-            const near = depth > 0.78;
+            const near = Math.random() > 0.8;            // ~20% — крупные «звёздочки»
             return {
                 x: Math.random() * (w + 60) - 30,
                 y: fromTop ? -12 - Math.random() * 40 : Math.random() * (h + 20) - 10,
-                r: near ? 1.6 + Math.random() * 1.7 : 0.6 + Math.random() * 1.1,
+                size: near ? 12 + Math.random() * 10 : 4 + Math.random() * 5,
                 vy: near ? 26 + Math.random() * 26 : 12 + Math.random() * 20,
                 sway: near ? 14 + Math.random() * 22 : 8 + Math.random() * 16,
                 phase: Math.random() * Math.PI * 2,
@@ -776,83 +823,62 @@
                 rot: Math.random() * Math.PI,
                 spin: (Math.random() - 0.5) * 0.9,
                 a: near ? 0.42 + Math.random() * 0.34 : 0.22 + Math.random() * 0.32,
-                near
+                kind: near ? NEAR : FAR
             };
         };
 
         const resize = () => {
-            dpr = Math.min(2, window.devicePixelRatio || 1);
             w = window.innerWidth || 1000;
             h = window.innerHeight || 700;
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(h * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const count = Math.max(34, Math.min(86, Math.round((w / 18) + 18)));
+            canvas.width = w;
+            canvas.height = h;
+            const count = Math.max(22, Math.min(44, Math.round(w / 34) + 12));
             if (flakes.length > count) flakes.length = count;
             while (flakes.length < count) flakes.push(makeFlake(false));
             flakes.forEach((f) => { if (f.x > w + 30) f.x = Math.random() * w; });
         };
 
-        const drawFlake = (f) => {
-            ctx.save();
-            ctx.translate(f.x, f.y);
-            if (f.near) {
-                ctx.rotate(f.rot);
-                ctx.strokeStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
-                ctx.lineWidth = 0.9;
-                ctx.lineCap = 'round';
-                const R = f.r * 1.9;
-                for (let i = 0; i < 3; i++) {
-                    ctx.rotate(Math.PI / 3);
-                    ctx.beginPath();
-                    ctx.moveTo(-R, 0);
-                    ctx.lineTo(R, 0);
-                    ctx.stroke();
-                    // маленькие «веточки» на концах
-                    ctx.beginPath();
-                    ctx.moveTo(R * 0.55, 0);
-                    ctx.lineTo(R * 0.82, -R * 0.32);
-                    ctx.moveTo(R * 0.55, 0);
-                    ctx.lineTo(R * 0.82, R * 0.32);
-                    ctx.stroke();
-                }
-            } else {
-                ctx.fillStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
-                ctx.beginPath();
-                ctx.arc(0, 0, f.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-        };
-
         const frame = (now) => {
             raf = window.requestAnimationFrame(frame);
-            if (document.body.classList.contains('admin-mode')) { last = 0; return; }
-            const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+            if (document.body.classList.contains('admin-mode')) { last = 0; lastDraw = 0; return; }
+            if (lastDraw && now - lastDraw < FRAME_MS - 1) return;
+            const dt = Math.min(0.08, last ? (now - last) / 1000 : 0.016);
             last = now;
+            lastDraw = now;
             ctx.clearRect(0, 0, w, h);
             for (const f of flakes) {
                 f.y += f.vy * dt;
                 f.phase += f.rate * dt * 1.5;
                 f.rot += f.spin * dt;
                 f.x += Math.sin(f.phase) * f.sway * dt + (5 * dt);
-                if (f.y > h + 14) {
-                    f.y = -12 - Math.random() * 30;
+                if (f.y > h + 16) {
+                    f.y = -14 - Math.random() * 30;
                     f.x = Math.random() * (w + 60) - 30;
                 }
                 if (f.x < -40) f.x = w + 30;
                 if (f.x > w + 40) f.x = -30;
-                drawFlake(f);
+                ctx.globalAlpha = f.a;
+                const s = f.size, half = s / 2;
+                if (f.kind === NEAR) {
+                    const c = Math.cos(f.rot), sn = Math.sin(f.rot);
+                    ctx.setTransform(c, sn, -sn, c, f.x, f.y);
+                    ctx.drawImage(starSprite, -half, -half, s, s);
+                } else {
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.drawImage(dotSprite, f.x - half, f.y - half, s, s);
+                }
             }
+            ctx.globalAlpha = 1;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
         };
 
         resize();
         window.addEventListener('resize', resize);
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                if (raf) { window.cancelAnimationFrame(raf); raf = 0; last = 0; }
+                if (raf) { window.cancelAnimationFrame(raf); raf = 0; last = 0; lastDraw = 0; }
             } else if (!raf) {
-                last = 0;
+                last = 0; lastDraw = 0;
                 raf = window.requestAnimationFrame(frame);
             }
         });
@@ -930,7 +956,7 @@
                 <h3 class="product-name"><a href="#/product/${p.slug}">${esc(p.name)}</a></h3>
                 <p class="product-desc">${esc(p.shortDescription)}</p>
                 <div class="product-footer">
-                    <div class="product-price"><strong>${rub(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}</div>
+                    <div class="product-price"><strong>${rubFrom(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}</div>
                     ${p.stock > 0
                         ? `<form action="#/cart/add" method="post" data-cart-form data-product-id="${p.id}">
                             <input type="hidden" name="productId" value="${p.id}">
@@ -1183,7 +1209,7 @@
         if (p.sku) specs.push(['Артикул', p.sku]);
         if (cat) specs.push(['Категория', cat.name]);
         specs.push(['Наличие', p.stock > 0 ? p.stock + ' шт. на складе' : 'Под заказ']);
-        specs.push(['Цена', rub(p.price)]);
+        specs.push(['Цена', rubFrom(p.price)]);
 
         const html = `
         <section class="page-head">
@@ -1210,7 +1236,7 @@
                         ${p.sku ? `<span class="badge-soft">Артикул: ${esc(p.sku)}</span>` : ''}
                     </div>
                     <div class="product-price-row">
-                        <span class="now">${rub(p.price)}</span>
+                        <span class="now">${rubFrom(p.price)}</span>
                         ${old ? `<s class="was">${rub(old)}</s>` : ''}
                     </div>
                     <p class="lead">${esc(p.shortDescription)}</p>
@@ -1289,7 +1315,7 @@
                 <a class="cart-line-media" href="#/product/${p.slug}"><img src="${imageSrc(p.imageUrl)}" alt="${esc(p.name)}"></a>
                 <div class="cart-line-info">
                     <h3><a href="#/product/${p.slug}">${esc(p.name)}</a></h3>
-                    <span class="unit">${rub(p.price)} за шт.</span>
+                    <span class="unit">${rubFrom(p.price)} за шт.</span>
                     <div class="cart-line-controls">
                         <div class="qty-control">
                             <button type="button" data-cart-dec="${p.id}" aria-label="Уменьшить количество">−</button>
@@ -1300,7 +1326,7 @@
                     </div>
                 </div>
                 <div class="cart-line-total">
-                    <strong>${rub(l.lineTotal)}</strong>
+                    <strong>${rubFrom(l.lineTotal)}</strong>
                     ${p.stock > 0 && l.qty >= p.stock ? `<span class="stock-note">В наличии ${p.stock} шт.</span>` : ''}
                 </div>
             </div>`;
@@ -1318,9 +1344,9 @@
                 </div>
                 <aside class="summary-card">
                     <h3>Ваш заказ</h3>
-                    <div class="summary-row"><span>Товары (${s.units} шт.)</span><strong>${rub(s.subtotal)}</strong></div>
+                    <div class="summary-row"><span>Товары (${s.units} шт.)</span><strong>${rubFrom(s.subtotal)}</strong></div>
                     <div class="summary-row"><span>Доставка</span><span>рассчитывается при оформлении</span></div>
-                    <div class="summary-total"><span>Итого</span><strong>${rub(s.subtotal)}</strong></div>
+                    <div class="summary-total"><span>Итого</span><strong>${rubFrom(s.subtotal)}</strong></div>
                     <a class="btn-x btn-ember btn-block" href="#/checkout">Перейти к оформлению</a>
                     <p class="summary-note">Бесплатная доставка курьером по ${esc(CONTACTS.city)} при заказе от ${rub(FREE_FROM)}. Оплата при получении или по счёту — менеджер подтвердит заказ по телефону.</p>
                 </aside>
@@ -1422,7 +1448,7 @@
         const summaryItems = s.lines.map((l) => `
             <div class="checkout-item">
                 <span><b>${esc(l.product.name)}</b> × <span>${l.qty}</span></span>
-                <strong>${rub(l.lineTotal)}</strong>
+                <strong>${rubFrom(l.lineTotal)}</strong>
             </div>`).join('');
 
         return `
@@ -1490,9 +1516,9 @@
                     <aside class="summary-card checkout-summary">
                         <h3>Ваш заказ</h3>
                         <div class="checkout-items">${summaryItems}</div>
-                        <div class="summary-row"><span>Товары</span><strong>${rub(s.subtotal)}</strong></div>
+                        <div class="summary-row"><span>Товары</span><strong>${rubFrom(s.subtotal)}</strong></div>
                         <div class="summary-row"><span>Доставка</span><strong id="summaryDelivery">—</strong></div>
-                        <div class="summary-total"><span>Итого</span><strong id="summaryTotal">${rub(s.subtotal)}</strong></div>
+                        <div class="summary-total"><span>Итого</span><strong id="summaryTotal">${rubFrom(s.subtotal)}</strong></div>
                         <button class="btn-x btn-ember btn-block" type="submit">Подтвердить заказ</button>
                         <p class="summary-note">Нажимая кнопку, вы соглашаетесь с условиями обработки данных. Менеджер позвонит для подтверждения наличия и сроков.</p>
                         <a class="link-arrow mt-2" href="#/cart">Изменить корзину</a>
@@ -1547,7 +1573,7 @@
                 label = delivery > 0 ? rub(delivery) : 'бесплатно';
             }
             if (deliveryEl) deliveryEl.textContent = label;
-            if (totalEl) totalEl.textContent = rub(subtotal + delivery);
+            if (totalEl) totalEl.textContent = rubFrom(subtotal + delivery);
         };
 
         form.addEventListener('change', (event) => {
@@ -1675,7 +1701,7 @@
         const items = o.items.map((it) => `
             <div class="order-item-row">
                 <span>${it.slug ? `<a href="#/product/${it.slug}">${esc(it.name)}</a>` : esc(it.name)} × <span>${it.qty}</span></span>
-                <strong>${rub(it.lineTotal)}</strong>
+                <strong>${rubFrom(it.lineTotal)}</strong>
             </div>`).join('');
         const rows = [];
         rows.push(`<div class="summary-row"><span>Получатель</span><strong>${esc(o.customerName)}</strong></div>`);
@@ -1705,9 +1731,9 @@
                     <p class="lead mt-3">Мы получили заказ и свяжемся с вами по телефону <strong>${esc(o.phone)}</strong>, чтобы подтвердить наличие, сроки и способ получения.</p>
                     <div class="order-summary-list">${rows.join('')}</div>
                     <div class="order-items">${items}</div>
-                    <div class="summary-total"><span>Товары</span><strong style="font-size:1rem">${rub(o.subtotal)}</strong></div>
+                    <div class="summary-total"><span>Товары</span><strong style="font-size:1rem">${rubFrom(o.subtotal)}</strong></div>
                     <div class="summary-row"><span>Доставка</span><strong>${o.deliveryCost > 0 ? rub(o.deliveryCost) : 'бесплатно'}</strong></div>
-                    <div class="summary-total"><span>Итого к оплате</span><strong>${rub(o.total)}</strong></div>
+                    <div class="summary-total"><span>Итого к оплате</span><strong>${rubFrom(o.total)}</strong></div>
                     <div class="success-actions">
                         <a class="btn-x btn-ink" href="#/catalog">Вернуться в каталог</a>
                         <a class="btn-x btn-outline" href="${esc(CONTACTS.whatsapp)}" target="_blank" rel="noopener">Написать в WhatsApp</a>
@@ -1736,7 +1762,7 @@
         if (select) {
             const options = visibleProducts().slice().sort((a, b) => a.name.localeCompare(b.name, 'ru'));
             select.innerHTML = '<option value="">Подбор комплекта / другой товар</option>' +
-                options.map((p) => `<option value="${p.id}">${esc(p.name)} — ${rub(p.price)}</option>`).join('');
+                options.map((p) => `<option value="${p.id}">${esc(p.name)} — ${rubFrom(p.price)}</option>`).join('');
         }
 
         const sync = () => {
@@ -1881,7 +1907,7 @@
             const small = label.querySelector('.cfg-option-text small');
             if (small) small.textContent = p.shortDescription || '';
             const priceBox = label.querySelector('.cfg-option-price');
-            if (priceBox) priceBox.innerHTML = `<strong>${rub(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}`;
+            if (priceBox) priceBox.innerHTML = `<strong>${rubFrom(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}`;
         });
         ['tent', 'awning'].forEach((key) => {
             const inputs = $$('input[data-opt="' + key + '"]', root);

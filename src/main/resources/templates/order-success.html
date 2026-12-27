@@ -78,13 +78,13 @@
                             <span th:if="${item.productSlug == null}" th:text="${item.productName}">Товар</span>
                             × <span th:text="${item.quantity}">1</span>
                         </span>
-                        <strong th:text="${item.lineTotalText}">289 000 ₽</strong>
+                        <strong th:text="'от ' + ${item.lineTotalText}">от 289 000 ₽</strong>
                     </div>
                 </div>
 
                 <div class="summary-total">
                     <span>Товары</span>
-                    <strong style="font-size:1rem" th:text="${order.itemsTotalText}">289 000 ₽</strong>
+                    <strong style="font-size:1rem" th:text="'от ' + ${order.itemsTotalText}">от 289 000 ₽</strong>
                 </div>
                 <div class="summary-row">
                     <span>Доставка</span>
@@ -92,7 +92,7 @@
                 </div>
                 <div class="summary-total">
                     <span>Итого к оплате</span>
-                    <strong th:text="${order.totalText}">289 000 ₽</strong>
+                    <strong th:text="'от ' + ${order.totalText}">от 289 000 ₽</strong>
                 </div>
 
                 <div class="success-actions">

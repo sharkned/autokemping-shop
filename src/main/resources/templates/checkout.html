@@ -142,12 +142,12 @@
                     <div class="checkout-items">
                         <div class="checkout-item" th:each="line : ${cartView.lines}">
                             <span><b th:text="${line.name}">Товар</b> × <span th:text="${line.quantity}">1</span></span>
-                            <strong th:text="${line.lineTotalText}">289 000 ₽</strong>
+                            <strong th:text="'от ' + ${line.lineTotalText}">от 289 000 ₽</strong>
                         </div>
                     </div>
                     <div class="summary-row">
                         <span>Товары</span>
-                        <strong th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                        <strong th:text="'от ' + ${cartView.subtotalText}">от 289 000 ₽</strong>
                     </div>
                     <div class="summary-row">
                         <span>Доставка</span>
@@ -155,7 +155,7 @@
                     </div>
                     <div class="summary-total">
                         <span>Итого</span>
-                        <strong id="summaryTotal" th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                        <strong id="summaryTotal" th:text="'от ' + ${cartView.subtotalText}">от 289 000 ₽</strong>
                     </div>
                     <button class="btn-x btn-ember btn-block" type="submit">Подтвердить заказ</button>
                     <p class="summary-note">Нажимая кнопку, вы соглашаетесь с условиями обработки данных. Менеджер позвонит для подтверждения наличия и сроков.</p>

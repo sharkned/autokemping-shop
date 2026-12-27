@@ -39,15 +39,13 @@
                 <span class="eyebrow" th:if="${product.category != null}" th:text="${product.category.name}">Автопалатки</span>
                 <h1 th:text="${product.name}">Палатка на крышу SkyCamp 2.0</h1>
                 <div class="product-meta">
-                    <span class="badge-soft badge-sale" th:if="${product.discountPercent > 0}" th:text="'Выгода ' + ${product.discountPercent} + '%'">Выгода 10%</span>
                     <span class="badge-soft badge-stock" th:if="${product.stock > 0}" th:text="'В наличии: ' + ${product.stock} + ' шт.'">В наличии: 4 шт.</span>
                     <span class="badge-soft badge-out" th:if="${product.stock <= 0}">Под заказ — уточните срок</span>
                     <span class="badge-soft" th:if="${product.sku != null and !#strings.isEmpty(product.sku)}" th:text="'Артикул: ' + ${product.sku}">Артикул: AK-T-201</span>
                 </div>
 
                 <div class="product-price-row">
-                    <span class="now" th:text="${product.priceText}">289 000 ₽</span>
-                    <s class="was" th:if="${product.oldPrice != null}" th:text="${product.oldPriceText}">319 000 ₽</s>
+                    <span class="now" th:text="${product.priceFromText}">от 289 000 ₽</span>
                 </div>
 
                 <p class="lead" th:text="${product.shortDescription}">Краткое описание товара.</p>
@@ -107,7 +105,7 @@
                             <dd th:text="${product.stock > 0 ? product.stock + ' шт. на складе' : 'Под заказ'}">4 шт. на складе</dd>
                         </div>
                         <div>
-                            <dt>Цена</dt><dd th:text="${product.priceText}">289 000 ₽</dd>
+                            <dt>Цена</dt><dd th:text="${product.priceFromText}">от 289 000 ₽</dd>
                         </div>
                     </dl>
                 </div>

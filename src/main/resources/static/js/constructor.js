@@ -40,6 +40,10 @@ const crossbars = {
 
 const money = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 const rub = (value) => money.format(Number(value) || 0) + ' ₽';
+/* Цены на витрине — «от N ₽»: точную стоимость менеджер подтверждает при заказе.
+   Поставьте false, чтобы вернуть точные цены, зачёркнутые старые цены и «Выгоду». */
+const PRICE_FROM = true;
+const rubFrom = (value) => (PRICE_FROM ? 'от ' : '') + rub(value);
 const plural = (n, one, few, many) => {
   const a = Math.abs(n) % 100, b = a % 10;
   if (a > 10 && a < 20) return many;
@@ -108,7 +112,7 @@ function computeKit() {
 function kitAsText(kit) {
   const parts = kit.items.map((item) => item.name + (item.auto ? ' (автоматически)' : ''));
   return 'Комплект из 3D-конфигуратора: ' + CAR_LABELS[state.car] + ', цвет ' + COLOR_LABELS[state.color] +
-    (parts.length ? '; ' + parts.join('; ') : '; без снаряжения') + '. Итого: ' + rub(kit.total) + '.';
+    (parts.length ? '; ' + parts.join('; ') : '; без снаряжения') + '. Итого: ' + rubFrom(kit.total) + '.';
 }
 
 /* ---------- Отрисовка панели ---------- */
@@ -136,13 +140,13 @@ function renderKit(kit) {
 
     const price = document.createElement('span');
     price.className = 'cfg-kit-price';
-    if (item.oldPrice > item.price) {
+    if (!PRICE_FROM && item.oldPrice > item.price) {
       const old = document.createElement('s');
       old.textContent = rub(item.oldPrice);
       price.appendChild(old);
     }
     const value = document.createElement('span');
-    value.textContent = rub(item.price);
+    value.textContent = rubFrom(item.price);
     price.appendChild(value);
     li.appendChild(price);
 
@@ -170,8 +174,8 @@ function renderKit(kit) {
   });
 
   countEl.textContent = kit.items.length + ' ' + plural(kit.items.length, 'позиция', 'позиции', 'позиций');
-  totalEl.textContent = rub(kit.total);
-  if (kit.savings > 0) {
+  totalEl.textContent = rubFrom(kit.total);
+  if (!PRICE_FROM && kit.savings > 0) {
     savingsEl.hidden = false;
     savingsValueEl.textContent = rub(kit.savings);
   } else {
@@ -338,6 +342,10 @@ let currentCarType = null;
 let currentSpec = null;
 let turntable = null;
 let sceneReady = false;
+/* Оптимизация рендера: рисуем только когда сцена видна и что-то меняется */
+let stageVisible = true;
+let needsDraw = true;
+let lastDrawAt = 0;
 
 const paint = { material: null, current: null, target: null };
 const equip = {
@@ -446,7 +454,7 @@ function initScene() {
     showFallback();
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -466,7 +474,7 @@ function initScene() {
   const key = new THREE.DirectionalLight(0xfff0dd, 2.6);
   key.position.set(6.5, 9, 6);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   key.shadow.camera.left = -6; key.shadow.camera.right = 6;
   key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
   key.shadow.camera.near = 1; key.shadow.camera.far = 26;
@@ -493,6 +501,13 @@ function initScene() {
   resizeScene();
   if (window.ResizeObserver) new ResizeObserver(resizeScene).observe(stageEl);
   window.addEventListener('resize', resizeScene);
+  if (window.IntersectionObserver) {
+    new IntersectionObserver((entries) => {
+      const visible = entries[0].isIntersecting;
+      if (visible && !stageVisible) needsDraw = true;
+      stageVisible = visible;
+    }, { threshold: 0.01 }).observe(stageEl);
+  }
   renderer.setAnimationLoop(renderFrame);
 }
 
@@ -1316,6 +1331,7 @@ function resizeScene() {
   const aspect = w / h;
   cam.defaultRadius = aspect < 0.8 ? 15.4 : aspect < 1.05 ? 13.8 : 12.2;
   if (!cam.touched) cam.tRadius = cam.defaultRadius;
+  needsDraw = true;
 }
 
 function setLeg(mesh, x, topY, z, deploy) {
@@ -1473,6 +1489,7 @@ function applySceneState(kit) {
   targets.fridgeShow = state.fridge ? 1 : 0;
   targets.railsShow = state.rails ? 1 : 0;
   targets.crossbarsShow = kit && kit.crossbarsNeeded ? 1 : 0;
+  needsDraw = true;
   if (reduceMotion) {
     Object.keys(anim).forEach((k) => { anim[k] = targets[k]; });
     if (paint.target) paint.current.copy(paint.target);
@@ -1482,37 +1499,68 @@ function applySceneState(kit) {
 
 function renderFrame(time) {
   if (!sceneReady) return;
+  /* Сцена вне экрана — не тратим GPU-кадры; при возврате IO попросит перерисовать */
+  if (!stageVisible) { cam.lastTime = 0; return; }
   const t = time / 1000;
   const dt = cam.lastTime ? Math.min(0.05, t - cam.lastTime) : 0.016;
   cam.lastTime = t;
 
+  let changed = needsDraw;
+  needsDraw = false;
+
   /* Автоповорот, если пользователь давно не трогал сцену */
   cam.idle += dt;
-  if (!reduceMotion && cam.idle > 2.6 && cam.pointers.size === 0) cam.tTheta += dt * 0.1;
+  const autoRotate = !reduceMotion && cam.idle > 2.6 && cam.pointers.size === 0;
+  if (autoRotate) cam.tTheta += dt * 0.1;
 
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 7.5);
-  cam.theta += (cam.tTheta - cam.theta) * k;
-  cam.phi += (cam.tPhi - cam.phi) * k;
-  cam.radius += (cam.tRadius - cam.radius) * k;
-  const cp = Math.cos(cam.phi);
-  camera.position.set(Math.cos(cam.theta) * cp * cam.radius, cam.lookY + Math.sin(cam.phi) * cam.radius, Math.sin(cam.theta) * cp * cam.radius);
-  camera.lookAt(0, cam.lookY, 0.28);
+  const dTheta = cam.tTheta - cam.theta, dPhi = cam.tPhi - cam.phi, dRadius = cam.tRadius - cam.radius;
+  if (Math.abs(dTheta) > 0.00025 || Math.abs(dPhi) > 0.00025 || Math.abs(dRadius) > 0.0012) changed = true;
+  cam.theta += dTheta * k;
+  cam.phi += dPhi * k;
+  cam.radius += dRadius * k;
+  if (reduceMotion) { cam.theta = cam.tTheta; cam.phi = cam.tPhi; cam.radius = cam.tRadius; }
+  else if (!autoRotate && Math.abs(cam.tTheta - cam.theta) < 0.00025 && Math.abs(cam.tPhi - cam.phi) < 0.00025 && Math.abs(cam.tRadius - cam.radius) < 0.0012) {
+    cam.theta = cam.tTheta; cam.phi = cam.tPhi; cam.radius = cam.tRadius;
+  }
 
   /* Плавная смена цвета кузова */
   if (paint.current && paint.target) {
     if (reduceMotion) paint.current.copy(paint.target);
-    else paint.current.lerp(paint.target, 1 - Math.exp(-dt * 8));
-    paint.material.color.copy(paint.current);
+    else {
+      const pd = Math.abs(paint.current.r - paint.target.r) + Math.abs(paint.current.g - paint.target.g) + Math.abs(paint.current.b - paint.target.b);
+      if (pd > 0.0008) {
+        paint.current.lerp(paint.target, 1 - Math.exp(-dt * 8));
+        changed = true;
+      } else if (pd > 0) {
+        paint.current.copy(paint.target);
+        changed = true;
+      }
+    }
   }
 
   /* Анимации снаряжения */
   const ka = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.4);
+  let animating = false;
   Object.keys(anim).forEach((key) => {
-    anim[key] += (targets[key] - anim[key]) * ka;
+    const diff = targets[key] - anim[key];
+    if (diff === 0) return;
+    anim[key] += diff * ka;
     if (Math.abs(targets[key] - anim[key]) < 0.0015) anim[key] = targets[key];
+    animating = true;
   });
-  updateEquipmentTransforms();
 
+  if (!changed && !animating && !autoRotate) return;   /* сцена в покое — кадр не рисуем */
+  if (animating) updateEquipmentTransforms();
+
+  /* В простое (автоповорот) хватает ~30 fps, при действиях пользователя — полная частота */
+  if (autoRotate && lastDrawAt && time - lastDrawAt < 30) return;
+  lastDrawAt = time;
+
+  if (paint.current && paint.material) paint.material.color.copy(paint.current);
+  const cp = Math.cos(cam.phi);
+  camera.position.set(Math.cos(cam.theta) * cp * cam.radius, cam.lookY + Math.sin(cam.phi) * cam.radius, Math.sin(cam.theta) * cp * cam.radius);
+  camera.lookAt(0, cam.lookY, 0.28);
   renderer.render(scene, camera);
 }
 

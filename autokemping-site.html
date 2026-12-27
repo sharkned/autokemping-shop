@@ -52,12 +52,12 @@
     --mint-ink: #04251A;
 
     --glass-bg: linear-gradient(152deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .035) 42%, rgba(110, 240, 190, .045) 100%);
-    --glass-bg-2: linear-gradient(152deg, rgba(20, 64, 49, .62) 0%, rgba(9, 33, 25, .58) 100%);
+    --glass-bg-2: linear-gradient(152deg, rgba(20, 64, 49, .86) 0%, rgba(9, 33, 25, .84) 100%);
     --glass-strong: linear-gradient(155deg, rgba(17, 50, 38, .9) 0%, rgba(7, 26, 19, .9) 100%);
-    --glass-input: rgba(4, 21, 15, .5);
+    --glass-input: rgba(4, 21, 15, .64);
     --glass-border: rgba(180, 250, 220, .16);
     --glass-border-strong: rgba(180, 250, 220, .32);
-    --glass-blur: blur(22px) saturate(150%);
+    --glass-blur: blur(12px) saturate(140%);
     --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 26px 54px -28px rgba(0, 0, 0, .8), 0 2px 10px rgba(0, 0, 0, .22);
     --glass-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, .12), 0 16px 36px -24px rgba(0, 0, 0, .72);
     --glow-mint: 0 14px 34px -14px rgba(72, 227, 172, .55);
@@ -88,7 +88,7 @@ html {
         radial-gradient(940px 720px at -12% 28%, rgba(16, 122, 96, .28), transparent 64%),
         radial-gradient(760px 620px at 68% 108%, rgba(255, 190, 110, .08), transparent 62%),
         linear-gradient(180deg, #04130E 0%, #061A13 46%, #04140F 100%);
-    background-attachment: fixed;
+    background-attachment: scroll;
 }
 
 body {
@@ -118,8 +118,8 @@ body::before {
     background-size: 56vw 56vw, 50vw 50vw, 40vw 40vw;
     background-position: 84% 4%, 0% 72%, 60% 98%;
     background-repeat: no-repeat;
-    filter: blur(12px);
-    animation: aurora 28s ease-in-out infinite alternate;
+    will-change: transform;
+    animation: aurora 38s ease-in-out infinite alternate;
 }
 @keyframes aurora {
     0% { transform: translate3d(0, 0, 0) scale(1); }
@@ -193,8 +193,6 @@ ul { margin: 0; padding: 0; list-style: none; }
     background: linear-gradient(180deg, rgba(125, 245, 196, .05) 0%, rgba(125, 245, 196, .015) 55%, transparent 100%);
     border-top: 1px solid rgba(174, 240, 212, .09);
     border-bottom: 1px solid rgba(174, 240, 212, .07);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
 }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 44px; flex-wrap: wrap; }
 .section-head .display-sm { max-width: 720px; margin-top: 14px; }
@@ -236,8 +234,6 @@ ul { margin: 0; padding: 0; list-style: none; }
     color: #D6FFEF;
     border-color: rgba(125, 245, 196, .4);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
 }
 .btn-ink:hover { background: rgba(125, 245, 196, .24); border-color: rgba(125, 245, 196, .65); color: #ffffff; }
 .btn-light {
@@ -248,7 +244,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .btn-light:hover { background: #ffffff; color: #04251A; box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .65), 0 0 30px -14px rgba(125, 245, 196, .5); }
 .btn-outline { background: rgba(255, 255, 255, .04); color: var(--ink); border-color: var(--glass-border-strong); }
 .btn-outline:hover { border-color: rgba(125, 245, 196, .6); color: var(--mint); background: rgba(125, 245, 196, .08); }
-.btn-outline-light { background: rgba(255, 255, 255, .06); color: var(--ink); border-color: rgba(190, 255, 228, .28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.btn-outline-light { background: rgba(255, 255, 255, .06); color: var(--ink); border-color: rgba(190, 255, 228, .28);}
 .btn-outline-light:hover { background: rgba(125, 245, 196, .16); color: #ffffff; border-color: rgba(125, 245, 196, .55); }
 .btn-sm-x { padding: 10px 18px; font-size: .85rem; }
 .btn-block { width: 100%; }
@@ -269,10 +265,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     font-size: .82rem;
     font-weight: 700;
     border: 1px solid var(--glass-border);
-    background: rgba(255, 255, 255, .055);
+    background: rgba(255, 255, 255, .08);
     color: var(--ink);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
     transition: background .2s ease, border-color .2s ease, transform .2s ease, color .2s ease;
 }
 .chip:hover { transform: translateY(-1px); border-color: rgba(125, 245, 196, .5); background: rgba(125, 245, 196, .1); color: var(--mint-soft); }
@@ -290,11 +284,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     font-size: .72rem;
     font-weight: 700;
     letter-spacing: .04em;
-    background: rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .1);
     color: var(--ink-soft);
     border: 1px solid rgba(255, 255, 255, .09);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
 }
 .badge-sale { background: rgba(255, 194, 122, .18); color: #FFD8A8; border-color: rgba(255, 194, 122, .42); }
 .badge-stock { background: rgba(125, 245, 196, .14); color: #ADFFE1; border-color: rgba(125, 245, 196, .34); }
@@ -307,8 +299,6 @@ ul { margin: 0; padding: 0; list-style: none; }
     position: relative;
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow-sm);
 }
 
@@ -317,9 +307,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     position: sticky;
     top: 0;
     z-index: 1030;
-    background: linear-gradient(180deg, rgba(5, 23, 17, .74), rgba(5, 22, 16, .52));
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
+    background: linear-gradient(180deg, rgba(5, 23, 17, .84), rgba(5, 22, 16, .68));
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
     border-bottom: 1px solid rgba(180, 250, 220, .12);
     transition: background .25s ease, box-shadow .25s ease;
 }
@@ -332,7 +322,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     opacity: .55;
     pointer-events: none;
 }
-.site-header.is-scrolled { background: rgba(4, 19, 14, .86); box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .85); }
+.site-header.is-scrolled { background: rgba(4, 19, 14, .94); box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .85); -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%); }
 .header-inner { display: flex; align-items: center; gap: 20px; height: 78px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); flex: none; }
 .brand:hover { color: var(--ink); }
@@ -373,11 +363,9 @@ ul { margin: 0; padding: 0; list-style: none; }
     place-items: center;
     border-radius: 50%;
     border: 1px solid var(--glass-border);
-    background: rgba(255, 255, 255, .055);
+    background: rgba(255, 255, 255, .08);
     color: var(--ink);
     cursor: pointer;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     transition: background .2s ease, border-color .2s ease, color .2s ease, transform .18s ease;
 }
 .icon-btn:hover { background: rgba(125, 245, 196, .14); border-color: rgba(125, 245, 196, .45); color: var(--mint); transform: translateY(-1px); }
@@ -445,8 +433,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     padding: 16px 0 20px;
     background: linear-gradient(180deg, rgba(7, 28, 21, .95), rgba(5, 21, 15, .9));
     border-bottom: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: blur(26px) saturate(160%);
-    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
     box-shadow: 0 34px 54px -30px rgba(0, 0, 0, .9);
     animation: search-in .26s var(--ease-out) both;
 }
@@ -514,8 +502,6 @@ body.admin-mode .snow-canvas { display: none; }
     background: linear-gradient(155deg, rgba(18, 52, 40, .88), rgba(6, 24, 18, .9));
     color: var(--mint);
     cursor: pointer;
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
     box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .16);
     opacity: 0;
     pointer-events: none;
@@ -565,9 +551,7 @@ body.admin-mode .snow-canvas { display: none; }
     padding: 8px 14px;
     border-radius: 999px;
     border: 1px solid rgba(190, 255, 228, .2);
-    background: rgba(255, 255, 255, .06);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
+    background: rgba(255, 255, 255, .085);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
     font-size: .78rem;
     font-weight: 600;
@@ -602,9 +586,7 @@ body.admin-mode .snow-canvas { display: none; }
     padding: 20px 22px;
     border-radius: var(--radius);
     border: 1px solid var(--glass-border);
-    background: rgba(255, 255, 255, .04);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
+    background: rgba(10, 34, 26, .58);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
 }
 .hero-stat strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; color: var(--mint-soft); }
@@ -635,9 +617,7 @@ body.admin-mode .snow-canvas { display: none; }
     left: -18px;
     bottom: 26px;
     z-index: 2;
-    background: linear-gradient(155deg, rgba(20, 60, 46, .8), rgba(6, 24, 18, .84));
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    backdrop-filter: blur(20px) saturate(150%);
+    background: linear-gradient(155deg, rgba(20, 60, 46, .93), rgba(6, 24, 18, .94));
     color: var(--ink);
     border: 1px solid var(--glass-border-strong);
     border-radius: 20px;
@@ -670,11 +650,9 @@ body.admin-mode .snow-canvas { display: none; }
     z-index: 2;
     padding: 8px 14px;
     border-radius: 999px;
-    background: rgba(8, 28, 21, .62);
+    background: rgba(8, 28, 21, .84);
     border: 1px solid rgba(255, 194, 122, .45);
     color: #FFD8A8;
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
     font-size: .74rem;
     font-weight: 800;
     letter-spacing: .06em;
@@ -690,8 +668,6 @@ body.admin-mode .snow-canvas { display: none; }
     color: var(--ink-soft);
     overflow: hidden;
     padding: 14px 0;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
 }
 .marquee-track { display: flex; gap: 48px; white-space: nowrap; width: max-content; animation: marquee 38s linear infinite; will-change: transform; }
 .marquee-track span { font-size: .8rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: rgba(238, 251, 245, .8); display: inline-flex; align-items: center; gap: 48px; }
@@ -796,10 +772,8 @@ body.admin-mode .snow-canvas { display: none; }
     z-index: 1;
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(5, 23, 17, .62);
+    background: rgba(5, 23, 17, .84);
     border: 1px solid rgba(190, 255, 228, .2);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
     font-size: .72rem;
     font-weight: 700;
     color: #D6F5E8;
@@ -889,8 +863,6 @@ body.admin-mode .snow-canvas { display: none; }
         radial-gradient(520px 300px at 100% 0%, rgba(125, 245, 196, .2), transparent 62%),
         radial-gradient(380px 280px at 0% 100%, rgba(255, 194, 122, .12), transparent 64%),
         var(--glass-bg-2);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-shadow);
     color: var(--ink);
@@ -927,8 +899,6 @@ body.admin-mode .snow-canvas { display: none; }
         radial-gradient(640px 360px at 88% 8%, rgba(125, 245, 196, .26), transparent 64%),
         radial-gradient(500px 330px at 4% 102%, rgba(255, 194, 122, .14), transparent 62%),
         linear-gradient(140deg, rgba(18, 60, 46, .9) 0%, rgba(6, 26, 19, .92) 100%);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border-strong);
     box-shadow: var(--glass-shadow);
     border-radius: var(--radius-lg);
@@ -1041,8 +1011,6 @@ body.admin-mode .snow-canvas { display: none; }
     font-size: .88rem;
     font-weight: 700;
     color: var(--ink-soft);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
 }
 .pagination-x a:hover { border-color: rgba(125, 245, 196, .5); color: var(--mint); }
 .pagination-x .is-active { background: linear-gradient(135deg, #A9FFE0, #4BE3AE); border-color: transparent; color: var(--mint-ink); box-shadow: var(--glow-mint); }
@@ -1060,8 +1028,6 @@ body.admin-mode .snow-canvas { display: none; }
     font-size: .94rem;
     color: var(--ink);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06) !important;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
     transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 .form-control:hover, .form-select:hover { border-color: rgba(180, 250, 220, .45); }
@@ -1102,7 +1068,7 @@ textarea.form-control { min-height: 112px; resize: vertical; }
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%2304251A'/%3e%3c/svg%3e");
 }
 .form-check-label { font-size: .86rem; color: var(--ink-soft); }
-.alert-x { padding: 14px 18px; border-radius: 16px; font-size: .9rem; font-weight: 600; margin-bottom: 18px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.alert-x { padding: 14px 18px; border-radius: 16px; font-size: .9rem; font-weight: 600; margin-bottom: 18px;}
 .alert-x--err { background: rgba(255, 140, 120, .12); color: #FFC4BA; border: 1px solid rgba(255, 140, 120, .36); }
 .alert-x--ok { background: rgba(125, 245, 196, .12); color: #BDFFE6; border: 1px solid rgba(125, 245, 196, .36); }
 
@@ -1131,7 +1097,7 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 .product-price-row .was { font-size: 1.05rem; color: var(--muted); text-decoration: line-through; }
 .product-info .lead { margin-top: 20px; }
 .product-buy { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; margin-top: 26px; }
-.qty-control { display: inline-flex; align-items: center; border: 1px solid var(--glass-border-strong); border-radius: 999px; background: var(--glass-input); overflow: hidden; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.qty-control { display: inline-flex; align-items: center; border: 1px solid var(--glass-border-strong); border-radius: 999px; background: var(--glass-input); overflow: hidden;}
 .qty-control button, .qty-control a { width: 44px; height: 50px; border: 0; background: transparent; font-size: 1.15rem; font-weight: 700; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .18s ease, color .18s ease; }
 .qty-control button:hover, .qty-control a:hover { background: rgba(125, 245, 196, .14); color: var(--mint); }
 .qty-control input { width: 48px; height: 50px; border: 0; text-align: center; font-weight: 800; font-size: 1rem; background: transparent; color: var(--ink); outline: none; -moz-appearance: textfield; }
@@ -1180,8 +1146,6 @@ textarea.form-control { min-height: 112px; resize: vertical; }
     padding: 24px;
     position: sticky;
     top: 98px;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
 }
 .summary-card h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; margin-bottom: 18px; }
@@ -1240,7 +1204,7 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 
 /* ---------- Успешный заказ ---------- */
 .success-wrap { max-width: 820px; margin: 0 auto; padding-bottom: clamp(56px, 7vw, 96px); }
-.success-card { background: var(--glass-bg-2); border-radius: var(--radius-lg); padding: clamp(24px, 4vw, 44px); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+.success-card { background: var(--glass-bg-2); border-radius: var(--radius-lg); padding: clamp(24px, 4vw, 44px);box-shadow: var(--glass-shadow); }
 .success-icon {
     width: 64px;
     height: 64px;
@@ -1265,7 +1229,7 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 
 /* ---------- Заявка на расчёт ---------- */
 .quote-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 4vw, 56px); align-items: start; padding-bottom: clamp(56px, 7vw, 96px); }
-.quote-form-card { background: var(--glass-bg); border-radius: var(--radius-lg); padding: clamp(22px, 3vw, 36px); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+.quote-form-card { background: var(--glass-bg); border-radius: var(--radius-lg); padding: clamp(22px, 3vw, 36px);box-shadow: var(--glass-shadow); }
 .quote-side { position: sticky; top: 98px; }
 .quote-side .info-card + .info-card { margin-top: 16px; }
 .quote-benefits { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; }
@@ -1315,8 +1279,6 @@ textarea.form-control { min-height: 112px; resize: vertical; }
         radial-gradient(460px 320px at 82% 16%, rgba(125, 245, 196, .22), transparent 68%),
         radial-gradient(360px 260px at 12% 92%, rgba(255, 194, 122, .12), transparent 66%),
         linear-gradient(155deg, rgba(17, 56, 43, .8), rgba(5, 23, 17, .86));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
     color: var(--ink);
     padding: 32px;
@@ -1349,8 +1311,6 @@ textarea.form-control { min-height: 112px; resize: vertical; }
     font-size: .9rem;
     font-weight: 600;
     box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
-    backdrop-filter: blur(18px) saturate(150%);
     animation: toast-in .28s ease both;
 }
 .toast-ok { background: linear-gradient(155deg, rgba(18, 60, 46, .95), rgba(6, 26, 19, .95)); color: #DFFFF2; border: 1px solid rgba(125, 245, 196, .42); box-shadow: 0 22px 46px -18px rgba(0, 0, 0, .85), 0 0 34px -14px rgba(80, 230, 175, .55); }
@@ -1362,9 +1322,7 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 /* ---------- Подвал ---------- */
 .site-footer {
     position: relative;
-    background: linear-gradient(180deg, rgba(4, 21, 15, .55), rgba(3, 14, 10, .94));
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
+    background: linear-gradient(180deg, rgba(4, 21, 15, .86), rgba(3, 14, 10, .98));
     border-top: 1px solid rgba(174, 240, 212, .12);
     color: rgba(238, 251, 245, .72);
     padding: clamp(48px, 6vw, 80px) 0 28px;
@@ -1471,8 +1429,6 @@ html.ak-reveal [data-reveal].is-revealed {
         position: fixed;
         inset: 78px 0 auto 0;
         background: linear-gradient(180deg, rgba(7, 28, 21, .97), rgba(4, 20, 14, .97));
-        -webkit-backdrop-filter: blur(26px) saturate(150%);
-        backdrop-filter: blur(26px) saturate(150%);
         flex-direction: column;
         align-items: stretch;
         padding: 14px 20px 24px;
@@ -1517,10 +1473,10 @@ html.ak-reveal [data-reveal].is-revealed {
         z-index: 1040;
         padding: 6px;
         border-radius: 24px;
-        background: linear-gradient(160deg, rgba(15, 46, 35, .86), rgba(5, 22, 16, .92));
+        background: linear-gradient(160deg, rgba(15, 46, 35, .92), rgba(5, 22, 16, .96));
         border: 1px solid var(--glass-border);
-        -webkit-backdrop-filter: blur(24px) saturate(160%);
-        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+        backdrop-filter: blur(14px) saturate(140%);
         box-shadow: 0 24px 52px -18px rgba(0, 0, 0, .88), inset 0 1px 0 rgba(255, 255, 255, .14);
     }
     .mobile-tabbar a {
@@ -1731,10 +1687,8 @@ html.ak-reveal [data-reveal].is-revealed {
     gap: 9px;
     padding: 8px 14px;
     border-radius: 999px;
-    background: rgba(6, 26, 19, .6);
+    background: rgba(6, 26, 19, .84);
     border: 1px solid rgba(190, 255, 228, .22);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
     color: var(--ink);
     font-size: .78rem;
@@ -1754,14 +1708,12 @@ html.ak-reveal [data-reveal].is-revealed {
     padding: 8px 14px;
     border-radius: 999px;
     border: 1px solid rgba(190, 255, 228, .22);
-    background: rgba(6, 26, 19, .58);
+    background: rgba(6, 26, 19, .84);
     color: var(--ink-soft);
     font-family: var(--font-body);
     font-size: .76rem;
     font-weight: 700;
     cursor: pointer;
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
     transition: background .2s ease, border-color .2s ease, color .2s ease;
 }
@@ -1772,10 +1724,8 @@ html.ak-reveal [data-reveal].is-revealed {
     bottom: 14px;
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(6, 26, 19, .5);
+    background: rgba(6, 26, 19, .8);
     border: 1px solid rgba(190, 255, 228, .14);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
     color: rgba(238, 251, 245, .72);
     font-size: .76rem;
     font-weight: 600;
@@ -1789,9 +1739,7 @@ html.ak-reveal [data-reveal].is-revealed {
     color: rgba(238, 251, 245, .78);
     font-size: .9rem;
     font-weight: 600;
-    background: rgba(6, 24, 18, .42);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    background: rgba(6, 24, 18, .58);
     transition: opacity .4s ease, visibility .4s ease;
     pointer-events: none;
 }
@@ -1807,9 +1755,7 @@ html.ak-reveal [data-reveal].is-revealed {
     padding: 28px;
     gap: 8px;
     color: var(--ink);
-    background: rgba(6, 24, 18, .82);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: rgba(6, 24, 18, .92);
 }
 .constructor-fallback[hidden] { display: none; }
 .constructor-fallback strong { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
@@ -1856,8 +1802,6 @@ html.ak-reveal [data-reveal].is-revealed {
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-lg);
     padding: 22px 22px 24px;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow);
 }
 .constructor-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -2091,8 +2035,6 @@ html.ak-reveal [data-reveal].is-revealed {
     border-radius: var(--radius-lg);
     border: 1px solid var(--glass-border-strong);
     box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     color: var(--ink);
     background:
         radial-gradient(600px 340px at 88% 10%, rgba(125, 245, 196, .26), transparent 65%),
@@ -2143,8 +2085,6 @@ html.ak-reveal [data-reveal].is-revealed {
     border-radius: 999px;
     border: 1px solid rgba(190, 255, 228, .22);
     background: rgba(255, 255, 255, .06);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
     font-size: .74rem;
     font-weight: 600;
     color: rgba(238, 251, 245, .88);
@@ -2188,8 +2128,8 @@ body.admin-body { background: transparent; }
 
 .admin-side {
     background: linear-gradient(180deg, rgba(10, 34, 26, .88) 0%, rgba(4, 20, 14, .92) 100%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
     border-right: 1px solid var(--glass-border);
     box-shadow: 24px 0 60px -38px rgba(0, 0, 0, .9), inset -1px 0 0 rgba(255, 255, 255, .04);
     color: rgba(238, 251, 245, .74);
@@ -2274,8 +2214,6 @@ body.admin-body { background: transparent; }
     border: 1px solid var(--glass-border);
     border-radius: 20px;
     padding: 18px 20px;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow-sm);
     overflow: hidden;
 }
@@ -2310,8 +2248,6 @@ body.admin-body { background: transparent; }
     border-radius: 22px;
     padding: 22px;
     margin-bottom: 20px;
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-shadow-sm);
 }
 .admin-card h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; margin-bottom: 16px; }
@@ -2347,8 +2283,6 @@ body.admin-body { background: transparent; }
     cursor: pointer;
     transition: background .18s ease, border-color .18s ease, color .18s ease, filter .18s ease, transform .18s ease;
     white-space: nowrap;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
 }
 .btn-admin:hover { border-color: rgba(125, 245, 196, .5); color: var(--mint-soft); background: rgba(125, 245, 196, .1); transform: translateY(-1px); }
 .btn-admin--primary {
@@ -2395,8 +2329,6 @@ body.admin-body { background: transparent; }
     max-width: 430px;
     background: var(--glass-bg-2);
     border: 1px solid var(--glass-border-strong);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     border-radius: 28px;
     padding: 34px 32px;
     box-shadow: var(--glass-shadow), 0 0 90px -40px rgba(80, 230, 175, .45);
@@ -2478,8 +2410,6 @@ body.admin-mode .to-top { display: none; }
     font-size: .8rem;
     font-weight: 600;
     line-height: 1.45;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
 }
 .admin-demo-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px rgba(255, 194, 122, .2), 0 0 12px rgba(255, 194, 122, .7); }
 
@@ -2536,7 +2466,7 @@ body.admin-mode .to-top { display: none; }
 .img-lib-item span { font-size: .64rem; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .img-lib-item:hover { border-color: rgba(125, 245, 196, .45); background: rgba(125, 245, 196, .07); }
 .img-lib-item.is-active { border-color: var(--mint); box-shadow: 0 0 0 3px rgba(125, 245, 196, .18); }
-.admin-form-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding: 14px 16px; background: rgba(255, 255, 255, .045); border: 1px solid var(--glass-border); border-radius: 18px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.admin-form-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding: 14px 16px; background: rgba(255, 255, 255, .045); border: 1px solid var(--glass-border); border-radius: 18px;}
 .admin-form-bar-end { margin-left: auto; }
 
 .admin-cat { padding: 14px 16px; border: 1px solid var(--glass-border); border-radius: 18px; background: rgba(255, 255, 255, .04); transition: border-color .18s ease, background .18s ease; }
@@ -2896,7 +2826,6 @@ body.admin-mode .to-top { display: none; }
     <a class="product-media" href="#/product/skycamp-2">
         <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjIwIj4KICA8ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImFrYmciIGN4PSI3NCUiIGN5PSIxMCUiIHI9Ijk2JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMUQ1QTQ1Ii8+PHN0b3Agb2Zmc2V0PSIuNTIiIHN0b3AtY29sb3I9IiMwRTJFMjMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzFDMTUiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjYyMCIgZmlsbD0idXJsKCNha2JnKSIvPgogIDxjaXJjbGUgY3g9IjY0MCIgY3k9IjEyMCIgcj0iNzAiIGZpbGw9IiMzOUI5OEIiIG9wYWNpdHk9Ii4zIi8+CiAgPHBhdGggZD0iTTAgNTIwYzEyMC00MCAyNDAtNDQgNDAwLTE4czI4MCAyNiA0MDAtOHYxMjZIMFY1MjBaIiBmaWxsPSIjMEEyMzFBIi8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOENGMkNEIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTcwIDQ0MFYzMDBsMTUwLTkwIDE1MCA5MHYxNDAiLz4KICAgIDxwYXRoIGQ9Ik0zMjAgNDQwVjI1MCIvPgogICAgPHBhdGggZD0iTTE3MCAzMDBoMzAwIi8+CiAgICA8cGF0aCBkPSJNNDcwIDQ0MGgxNjBWMzMwbC04MC00Ni04MCA0NiIvPgogICAgPHBhdGggZD0iTTU1MCA0NDBWMjg0Ii8+CiAgPC9nPgogIDxwYXRoIGQ9Ik0yMDUgNDQwbDk1LTEzMCA5NSAxMzBIMjA1WiIgZmlsbD0iI0Y2QjI2QiIgb3BhY2l0eT0iLjkiLz4KICA8cGF0aCBkPSJNMjk1IDQ0MGw0NS03MCA0NSA3MEgyOTVaIiBmaWxsPSIjMTQ0NzM3Ii8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOENGMkNEIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTEwIDQ3MGg1ODAiLz4KICAgIDxwYXRoIGQ9Ik05MCA1MjBoNjIwIi8+CiAgPC9nPgogIDxnIGZpbGw9IiMyRThBNkEiPgogICAgPHBhdGggZD0iTTcwIDQ3MGwyOC01MiAyOCA1Mkg3MFoiLz4KICAgIDxwYXRoIGQ9Ik02NTAgNDcwbDI2LTQ2IDI2IDQ2aC01MloiLz4KICA8L2c+CiAgPHJlY3QgeD0iMjkwIiB5PSI2MCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI0NCIgcng9IjIyIiBmaWxsPSIjMEIzMjI1IiBzdHJva2U9IiMzRTlDN0MiIHN0cm9rZS1vcGFjaXR5PSIuNiIvPgogIDx0ZXh0IHg9IjQwMCIgeT0iODkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI0RERjdFQyIgbGV0dGVyLXNwYWNpbmc9IjIiPlNLWUxJTkUgQ0FNUDwvdGV4dD4KPC9zdmc+Cg==" alt="Палатка на крышу SkyCamp 2.0" loading="lazy">
         <span class="product-flags">
-            <span class="badge-soft badge-sale">-9%</span>
             
         </span>
         <span class="product-cat">Автопалатки</span>
@@ -2907,10 +2836,7 @@ body.admin-mode .to-top { display: none; }
         </h3>
         <p class="product-desc">Двухместная палатка на крышу с жёстким корпусом и монтажом за 30 секунд.</p>
         <div class="product-footer">
-            <div class="product-price">
-                <strong>289 000 ₽</strong>
-                <s>319 000 ₽</s>
-            </div>
+            <div class="product-price"><strong>от 289 000 ₽</strong></div>
             <form action="#/cart/add" method="post"
                   data-cart-form data-product-id="1">
                 <input type="hidden" name="productId" value="1">
@@ -2939,10 +2865,7 @@ body.admin-mode .to-top { display: none; }
         </h3>
         <p class="product-desc">Лёгкая палатка-ракушка для двоих: 38 кг и чехол в комплекте.</p>
         <div class="product-footer">
-            <div class="product-price">
-                <strong>169 000 ₽</strong>
-                
-            </div>
+            <div class="product-price"><strong>от 169 000 ₽</strong></div>
             <form action="#/cart/add" method="post"
                   data-cart-form data-product-id="2">
                 <input type="hidden" name="productId" value="2">
@@ -2960,7 +2883,6 @@ body.admin-mode .to-top { display: none; }
     <a class="product-media" href="#/product/shadow-wing-270">
         <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjIwIj4KICA8ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImFrYmciIGN4PSI3NCUiIGN5PSIxMCUiIHI9Ijk2JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMUQ1QTQ1Ii8+PHN0b3Agb2Zmc2V0PSIuNTIiIHN0b3AtY29sb3I9IiMwRTJFMjMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzFDMTUiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjYyMCIgZmlsbD0idXJsKCNha2JnKSIvPgogIDxjaXJjbGUgY3g9IjE0MCIgY3k9IjEzMCIgcj0iNjQiIGZpbGw9IiMzOUI5OEIiIG9wYWNpdHk9Ii4zIi8+CiAgPHBhdGggZD0iTTAgNTAwYzE2MC0zNiAzMDAtMzAgNDQwLTEwczI0MCAyMiAzNjAtMTJ2MTQySDBWNTAwWiIgZmlsbD0iIzBBMjMxQSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhDRjJDRCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHBhdGggZD0iTTExMCA0NTBWMzYwbDkwLTU2aDM2MGw5MCA1NnY5MCIvPgogICAgPHBhdGggZD0iTTIwMCAzMDRoMzYwIi8+CiAgICA8cGF0aCBkPSJNMTMwIDMzMGwtNjAgMTAiLz4KICAgIDxwYXRoIGQ9Ik02NjAgMzMwbDUwLTEwIi8+CiAgPC9nPgogIDxwYXRoIGQ9Ik0xMTAgMzYwbDE0MC01NmgyNTBsMTQwIDU2LTYwIDMwSDE3MGwtNjAtMzBaIiBmaWxsPSIjRjZCMjZCIiBvcGFjaXR5PSIuODUiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiM4Q0YyQ0QiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xNTAgNDUwaDYwTTMzMCA0NTBoNjBNNTEwIDQ1MGg2MCIvPgogICAgPHBhdGggZD0iTTkwIDUwMGg2MjAiLz4KICAgIDxwYXRoIGQ9Ik0yODAgMzYwbC02MCA5ME01MjAgMzYwbDYwIDkwIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjE4MCIgY3k9IjQ3MCIgcj0iMzQiIGZpbGw9IiMwQTJBMjAiIHN0cm9rZT0iIzhDRjJDRCIgc3Ryb2tlLXdpZHRoPSI3Ii8+CiAgPGNpcmNsZSBjeD0iMTgwIiBjeT0iNDcwIiByPSIxNCIgZmlsbD0iIzBCMjQxQiIvPgogIDxjaXJjbGUgY3g9IjYwMCIgY3k9IjQ3MCIgcj0iMzQiIGZpbGw9IiMwQTJBMjAiIHN0cm9rZT0iIzhDRjJDRCIgc3Ryb2tlLXdpZHRoPSI3Ii8+CiAgPGNpcmNsZSBjeD0iNjAwIiBjeT0iNDcwIiByPSIxNCIgZmlsbD0iIzBCMjQxQiIvPgogIDxyZWN0IHg9IjI5MCIgeT0iNjAiIHdpZHRoPSIyMjAiIGhlaWdodD0iNDQiIHJ4PSIyMiIgZmlsbD0iIzBCMzIyNSIgc3Ryb2tlPSIjM0U5QzdDIiBzdHJva2Utb3BhY2l0eT0iLjYiLz4KICA8dGV4dCB4PSI0MDAiIHk9Ijg5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNEREY3RUMiIGxldHRlci1zcGFjaW5nPSIyIj5TSEFET1cgMjcwwrA8L3RleHQ+Cjwvc3ZnPgo=" alt="Маркиза 270° Shadow Wing" loading="lazy">
         <span class="product-flags">
-            <span class="badge-soft badge-sale">-9%</span>
             
         </span>
         <span class="product-cat">Маркизы и навесы</span>
@@ -2971,10 +2893,7 @@ body.admin-mode .to-top { display: none; }
         </h3>
         <p class="product-desc">Поворотная маркиза на 270 градусов: укрывает кухню и вход в палатку.</p>
         <div class="product-footer">
-            <div class="product-price">
-                <strong>78 000 ₽</strong>
-                <s>86 000 ₽</s>
-            </div>
+            <div class="product-price"><strong>от 78 000 ₽</strong></div>
             <form action="#/cart/add" method="post"
                   data-cart-form data-product-id="3">
                 <input type="hidden" name="productId" value="3">
@@ -3003,10 +2922,7 @@ body.admin-mode .to-top { display: none; }
         </h3>
         <p class="product-desc">Кухонный ящик с плитой, мойкой и местом под посуду.</p>
         <div class="product-footer">
-            <div class="product-price">
-                <strong>54 500 ₽</strong>
-                
-            </div>
+            <div class="product-price"><strong>от 54 500 ₽</strong></div>
             <form action="#/cart/add" method="post"
                   data-cart-form data-product-id="5">
                 <input type="hidden" name="productId" value="5">
@@ -3024,7 +2940,6 @@ body.admin-mode .to-top { display: none; }
     <a class="product-media" href="#/product/trail-platform-160">
         <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNjIwIj4KICA8ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImFrYmciIGN4PSI3NCUiIGN5PSIxMCUiIHI9Ijk2JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMUQ1QTQ1Ii8+PHN0b3Agb2Zmc2V0PSIuNTIiIHN0b3AtY29sb3I9IiMwRTJFMjMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzFDMTUiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjYyMCIgZmlsbD0idXJsKCNha2JnKSIvPgogIDxjaXJjbGUgY3g9IjE1MCIgY3k9IjEzMCIgcj0iNjQiIGZpbGw9IiMzOUI5OEIiIG9wYWNpdHk9Ii4zIi8+CiAgPHBhdGggZD0iTTAgNTAwaDgwMHYxMjBIMHoiIGZpbGw9IiMwQTIzMUEiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiM4Q0YyQ0QiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0xNDAgNDIwaDUyMHY3MEgxNDB6Ii8+CiAgICA8cGF0aCBkPSJNMTkwIDQyMFYzMzBNNjEwIDQyMFYzMzAiLz4KICAgIDxwYXRoIGQ9Ik0xOTAgMzMwaDQyMCIvPgogICAgPHBhdGggZD0iTTIzMCAzMzB2LTYwTTU3MCAzMzB2LTYwIi8+CiAgICA8cGF0aCBkPSJNMjMwIDI3MGgzNDAiLz4KICAgIDxjaXJjbGUgY3g9IjE4MCIgY3k9IjQ5MCIgcj0iNDQiLz4KICAgIDxjaXJjbGUgY3g9IjYyMCIgY3k9IjQ5MCIgcj0iNDQiLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iMTgwIiBjeT0iNDkwIiByPSIxNiIgZmlsbD0iIzBCMjQxQiIvPgogIDxjaXJjbGUgY3g9IjYyMCIgY3k9IjQ5MCIgcj0iMTYiIGZpbGw9IiMwQjI0MUIiLz4KICA8cmVjdCB4PSIyNTAiIHk9IjMwMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI1NCIgcng9IjEwIiBmaWxsPSIjRjZCMjZCIi8+CiAgPHJlY3QgeD0iMzkwIiB5PSIzMDAiIHdpZHRoPSIxODAiIGhlaWdodD0iNTQiIHJ4PSIxMCIgZmlsbD0iIzJFOEE2QSIvPgogIDxyZWN0IHg9IjI5MCIgeT0iNjAiIHdpZHRoPSIyMjAiIGhlaWdodD0iNDQiIHJ4PSIyMiIgZmlsbD0iIzBCMzIyNSIgc3Ryb2tlPSIjM0U5QzdDIiBzdHJva2Utb3BhY2l0eT0iLjYiLz4KICA8dGV4dCB4PSI0MDAiIHk9Ijg5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNEREY3RUMiIGxldHRlci1zcGFjaW5nPSIyIj5UUkFJTCAxNjA8L3RleHQ+Cjwvc3ZnPgo=" alt="Багажник-платформа Trail 160" loading="lazy">
         <span class="product-flags">
-            <span class="badge-soft badge-sale">-6%</span>
             
         </span>
         <span class="product-cat">Крепления и багаж</span>
@@ -3035,10 +2950,7 @@ body.admin-mode .to-top { display: none; }
         </h3>
         <p class="product-desc">Платформа 160 × 125 см под палатку, ящики и запас.</p>
         <div class="product-footer">
-            <div class="product-price">
-                <strong>46 800 ₽</strong>
-                <s>49 900 ₽</s>
-            </div>
+            <div class="product-price"><strong>от 46 800 ₽</strong></div>
             <form action="#/cart/add" method="post"
                   data-cart-form data-product-id="8">
                 <input type="hidden" name="productId" value="8">
@@ -3067,10 +2979,7 @@ body.admin-mode .to-top { display: none; }
         </h3>
         <p class="product-desc">Питание для холодильника, света и ноутбука в лагере.</p>
         <div class="product-footer">
-            <div class="product-price">
-                <strong>74 900 ₽</strong>
-                
-            </div>
+            <div class="product-price"><strong>от 74 900 ₽</strong></div>
             <form action="#/cart/add" method="post"
                   data-cart-form data-product-id="10">
                 <input type="hidden" name="productId" value="10">
@@ -3099,10 +3008,7 @@ body.admin-mode .to-top { display: none; }
         </h3>
         <p class="product-desc">Пищевая канистра с краном и широкой горловиной.</p>
         <div class="product-footer">
-            <div class="product-price">
-                <strong>3 900 ₽</strong>
-                
-            </div>
+            <div class="product-price"><strong>от 3 900 ₽</strong></div>
             <form action="#/cart/add" method="post"
                   data-cart-form data-product-id="11">
                 <input type="hidden" name="productId" value="11">
@@ -3449,7 +3355,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Палатка на крышу SkyCamp 2.0</strong><small>Двухместная палатка на крышу с жёстким корпусом и монтажом за 30 секунд.</small></span>
-                                        <span class="cfg-option-price"><strong>289 000 ₽</strong><s>319 000 ₽</s></span>
+                                        <span class="cfg-option-price"><strong>от 289 000 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3459,7 +3365,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Палатка на крышу Lite Nomad 140</strong><small>Лёгкая палатка-ракушка для двоих: 38 кг и чехол в комплекте.</small></span>
-                                        <span class="cfg-option-price"><strong>169 000 ₽</strong></span>
+                                        <span class="cfg-option-price"><strong>от 169 000 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3484,7 +3390,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Маркиза 270° Shadow Wing</strong><small>Поворотная маркиза на 270 градусов: укрывает кухню и вход в палатку.</small></span>
-                                        <span class="cfg-option-price"><strong>78 000 ₽</strong><s>86 000 ₽</s></span>
+                                        <span class="cfg-option-price"><strong>от 78 000 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3494,7 +3400,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Маркиза-зонт QuickShade 2.5</strong><small>Быстрая маркиза для пикника: раскрывается одним движением.</small></span>
-                                        <span class="cfg-option-price"><strong>32 900 ₽</strong></span>
+                                        <span class="cfg-option-price"><strong>от 32 900 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3511,7 +3417,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Выдвижная кухня CampKit 90</strong><small>Кухонный ящик с плитой, мойкой и местом под посуду.</small></span>
-                                        <span class="cfg-option-price"><strong>54 500 ₽</strong></span>
+                                        <span class="cfg-option-price"><strong>от 54 500 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3521,7 +3427,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Багажник-платформа Trail 160</strong><small>Платформа 160 × 125 см под палатку, ящики и запас.</small></span>
-                                        <span class="cfg-option-price"><strong>46 800 ₽</strong><s>49 900 ₽</s></span>
+                                        <span class="cfg-option-price"><strong>от 46 800 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3531,7 +3437,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Портативная станция 1000 Вт·ч</strong><small>Питание для холодильника, света и ноутбука в лагере.</small></span>
-                                        <span class="cfg-option-price"><strong>74 900 ₽</strong></span>
+                                        <span class="cfg-option-price"><strong>от 74 900 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3541,7 +3447,7 @@ body.admin-mode .to-top { display: none; }
                                     <span class="cfg-option-body">
                                         <span class="cfg-option-mark" aria-hidden="true"></span>
                                         <span class="cfg-option-text"><strong>Автохолодильник 45 л</strong><small>Компрессорный холодильник с питанием 12/220 В.</small></span>
-                                        <span class="cfg-option-price"><strong>42 000 ₽</strong></span>
+                                        <span class="cfg-option-price"><strong>от 42 000 ₽</strong></span>
                                     </span>
                                 </label>
                             
@@ -3558,20 +3464,20 @@ body.admin-mode .to-top { display: none; }
                             
                                 <li class="cfg-kit-item">
                                     <span class="cfg-kit-name">Палатка на крышу SkyCamp 2.0</span>
-                                    <span class="cfg-kit-price">289 000 ₽</span>
+                                    <span class="cfg-kit-price">от 289 000 ₽</span>
                                 </li>
                             
                             
                                 <li class="cfg-kit-item">
                                     <span class="cfg-kit-name">Маркиза 270° Shadow Wing</span>
-                                    <span class="cfg-kit-price">78 000 ₽</span>
+                                    <span class="cfg-kit-price">от 78 000 ₽</span>
                                 </li>
                             
                         </ul>
                         <div class="cfg-savings" id="cfgSavings" hidden>Выгода <strong id="cfgSavingsValue">38 000 ₽</strong></div>
                         <div class="cfg-total">
                             <span>Итого за комплект</span>
-                            <strong id="cfgTotal">367 000 ₽</strong>
+                            <strong id="cfgTotal">от 367 000 ₽</strong>
                         </div>
                         <p class="cfg-total-note">Доставка рассчитывается при оформлении заказа. Наличие и совместимость подтверждает менеджер.</p>
                         <button type="button" class="btn-x btn-ember btn-block" id="cfgAddToCart">Добавить комплект в корзину</button>
@@ -3878,18 +3784,18 @@ body.admin-mode .to-top { display: none; }
                         <label class="form-label" for="quoteProduct">Интересующий товар</label>
                         <select class="form-select" data-quote-select id="productId" name="productId">
                             <option value="">Подбор комплекта / другой товар</option>
-                            <option value="7">Автохолодильник 45 л — 42 000 ₽</option>
-                            <option value="8">Багажник-платформа Trail 160 — 46 800 ₽</option>
-                            <option value="5">Выдвижная кухня CampKit 90 — 54 500 ₽</option>
-                            <option value="12">Душевой набор с насосом 12 В — 8 700 ₽</option>
-                            <option value="11">Канистра для воды 20 л — 3 900 ₽</option>
-                            <option value="6">Кухонный модуль BaseCamp — 39 900 ₽</option>
-                            <option value="3">Маркиза 270° Shadow Wing — 78 000 ₽</option>
-                            <option value="4">Маркиза-зонт QuickShade 2.5 — 32 900 ₽</option>
-                            <option value="2">Палатка на крышу Lite Nomad 140 — 169 000 ₽</option>
-                            <option value="1">Палатка на крышу SkyCamp 2.0 — 289 000 ₽</option>
-                            <option value="9">Поперечины аэродинамические 130 см — 12 400 ₽</option>
-                            <option value="10">Портативная станция 1000 Вт·ч — 74 900 ₽</option>
+                            <option value="7">Автохолодильник 45 л — от 42 000 ₽</option>
+                            <option value="8">Багажник-платформа Trail 160 — от 46 800 ₽</option>
+                            <option value="5">Выдвижная кухня CampKit 90 — от 54 500 ₽</option>
+                            <option value="12">Душевой набор с насосом 12 В — от 8 700 ₽</option>
+                            <option value="11">Канистра для воды 20 л — от 3 900 ₽</option>
+                            <option value="6">Кухонный модуль BaseCamp — от 39 900 ₽</option>
+                            <option value="3">Маркиза 270° Shadow Wing — от 78 000 ₽</option>
+                            <option value="4">Маркиза-зонт QuickShade 2.5 — от 32 900 ₽</option>
+                            <option value="2">Палатка на крышу Lite Nomad 140 — от 169 000 ₽</option>
+                            <option value="1">Палатка на крышу SkyCamp 2.0 — от 289 000 ₽</option>
+                            <option value="9">Поперечины аэродинамические 130 см — от 12 400 ₽</option>
+                            <option value="10">Портативная станция 1000 Вт·ч — от 74 900 ₽</option>
                         </select>
                         <div class="form-text">Выберите позицию из каталога или укажите свой вариант ниже.</div>
                     </div>
@@ -4029,6 +3935,10 @@ const crossbars = {
 
 const money = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 const rub = (value) => money.format(Number(value) || 0) + ' ₽';
+/* Цены на витрине — «от N ₽»: точную стоимость менеджер подтверждает при заказе.
+   Поставьте false, чтобы вернуть точные цены, зачёркнутые старые цены и «Выгоду». */
+const PRICE_FROM = true;
+const rubFrom = (value) => (PRICE_FROM ? 'от ' : '') + rub(value);
 const plural = (n, one, few, many) => {
   const a = Math.abs(n) % 100, b = a % 10;
   if (a > 10 && a < 20) return many;
@@ -4097,7 +4007,7 @@ function computeKit() {
 function kitAsText(kit) {
   const parts = kit.items.map((item) => item.name + (item.auto ? ' (автоматически)' : ''));
   return 'Комплект из 3D-конфигуратора: ' + CAR_LABELS[state.car] + ', цвет ' + COLOR_LABELS[state.color] +
-    (parts.length ? '; ' + parts.join('; ') : '; без снаряжения') + '. Итого: ' + rub(kit.total) + '.';
+    (parts.length ? '; ' + parts.join('; ') : '; без снаряжения') + '. Итого: ' + rubFrom(kit.total) + '.';
 }
 
 /* ---------- Отрисовка панели ---------- */
@@ -4125,13 +4035,13 @@ function renderKit(kit) {
 
     const price = document.createElement('span');
     price.className = 'cfg-kit-price';
-    if (item.oldPrice > item.price) {
+    if (!PRICE_FROM && item.oldPrice > item.price) {
       const old = document.createElement('s');
       old.textContent = rub(item.oldPrice);
       price.appendChild(old);
     }
     const value = document.createElement('span');
-    value.textContent = rub(item.price);
+    value.textContent = rubFrom(item.price);
     price.appendChild(value);
     li.appendChild(price);
 
@@ -4159,8 +4069,8 @@ function renderKit(kit) {
   });
 
   countEl.textContent = kit.items.length + ' ' + plural(kit.items.length, 'позиция', 'позиции', 'позиций');
-  totalEl.textContent = rub(kit.total);
-  if (kit.savings > 0) {
+  totalEl.textContent = rubFrom(kit.total);
+  if (!PRICE_FROM && kit.savings > 0) {
     savingsEl.hidden = false;
     savingsValueEl.textContent = rub(kit.savings);
   } else {
@@ -4327,6 +4237,10 @@ let currentCarType = null;
 let currentSpec = null;
 let turntable = null;
 let sceneReady = false;
+/* Оптимизация рендера: рисуем только когда сцена видна и что-то меняется */
+let stageVisible = true;
+let needsDraw = true;
+let lastDrawAt = 0;
 
 const paint = { material: null, current: null, target: null };
 const equip = {
@@ -4435,7 +4349,7 @@ function initScene() {
     showFallback();
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -4455,7 +4369,7 @@ function initScene() {
   const key = new THREE.DirectionalLight(0xfff0dd, 2.6);
   key.position.set(6.5, 9, 6);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   key.shadow.camera.left = -6; key.shadow.camera.right = 6;
   key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
   key.shadow.camera.near = 1; key.shadow.camera.far = 26;
@@ -4483,6 +4397,13 @@ function initScene() {
   let ro = null;
   if (window.ResizeObserver) { ro = new ResizeObserver(resizeScene); ro.observe(stageEl); }
   window.addEventListener('resize', resizeScene);
+  if (window.IntersectionObserver) {
+    new IntersectionObserver((entries) => {
+      const visible = entries[0].isIntersecting;
+      if (visible && !stageVisible) needsDraw = true;
+      stageVisible = visible;
+    }, { threshold: 0.01 }).observe(stageEl);
+  }
   renderer.setAnimationLoop(renderFrame);
   window.__ctorDispose = () => {
     try {
@@ -5316,6 +5237,7 @@ function resizeScene() {
   const aspect = w / h;
   cam.defaultRadius = aspect < 0.8 ? 15.4 : aspect < 1.05 ? 13.8 : 12.2;
   if (!cam.touched) cam.tRadius = cam.defaultRadius;
+  needsDraw = true;
 }
 
 function setLeg(mesh, x, topY, z, deploy) {
@@ -5473,6 +5395,7 @@ function applySceneState(kit) {
   targets.fridgeShow = state.fridge ? 1 : 0;
   targets.railsShow = state.rails ? 1 : 0;
   targets.crossbarsShow = kit && kit.crossbarsNeeded ? 1 : 0;
+  needsDraw = true;
   if (reduceMotion) {
     Object.keys(anim).forEach((k) => { anim[k] = targets[k]; });
     if (paint.target) paint.current.copy(paint.target);
@@ -5482,37 +5405,68 @@ function applySceneState(kit) {
 
 function renderFrame(time) {
   if (!sceneReady) return;
+  /* Сцена вне экрана — не тратим GPU-кадры; при возврате IO попросит перерисовать */
+  if (!stageVisible) { cam.lastTime = 0; return; }
   const t = time / 1000;
   const dt = cam.lastTime ? Math.min(0.05, t - cam.lastTime) : 0.016;
   cam.lastTime = t;
 
+  let changed = needsDraw;
+  needsDraw = false;
+
   /* Автоповорот, если пользователь давно не трогал сцену */
   cam.idle += dt;
-  if (!reduceMotion && cam.idle > 2.6 && cam.pointers.size === 0) cam.tTheta += dt * 0.1;
+  const autoRotate = !reduceMotion && cam.idle > 2.6 && cam.pointers.size === 0;
+  if (autoRotate) cam.tTheta += dt * 0.1;
 
   const k = reduceMotion ? 1 : 1 - Math.exp(-dt * 7.5);
-  cam.theta += (cam.tTheta - cam.theta) * k;
-  cam.phi += (cam.tPhi - cam.phi) * k;
-  cam.radius += (cam.tRadius - cam.radius) * k;
-  const cp = Math.cos(cam.phi);
-  camera.position.set(Math.cos(cam.theta) * cp * cam.radius, cam.lookY + Math.sin(cam.phi) * cam.radius, Math.sin(cam.theta) * cp * cam.radius);
-  camera.lookAt(0, cam.lookY, 0.28);
+  const dTheta = cam.tTheta - cam.theta, dPhi = cam.tPhi - cam.phi, dRadius = cam.tRadius - cam.radius;
+  if (Math.abs(dTheta) > 0.00025 || Math.abs(dPhi) > 0.00025 || Math.abs(dRadius) > 0.0012) changed = true;
+  cam.theta += dTheta * k;
+  cam.phi += dPhi * k;
+  cam.radius += dRadius * k;
+  if (reduceMotion) { cam.theta = cam.tTheta; cam.phi = cam.tPhi; cam.radius = cam.tRadius; }
+  else if (!autoRotate && Math.abs(cam.tTheta - cam.theta) < 0.00025 && Math.abs(cam.tPhi - cam.phi) < 0.00025 && Math.abs(cam.tRadius - cam.radius) < 0.0012) {
+    cam.theta = cam.tTheta; cam.phi = cam.tPhi; cam.radius = cam.tRadius;
+  }
 
   /* Плавная смена цвета кузова */
   if (paint.current && paint.target) {
     if (reduceMotion) paint.current.copy(paint.target);
-    else paint.current.lerp(paint.target, 1 - Math.exp(-dt * 8));
-    paint.material.color.copy(paint.current);
+    else {
+      const pd = Math.abs(paint.current.r - paint.target.r) + Math.abs(paint.current.g - paint.target.g) + Math.abs(paint.current.b - paint.target.b);
+      if (pd > 0.0008) {
+        paint.current.lerp(paint.target, 1 - Math.exp(-dt * 8));
+        changed = true;
+      } else if (pd > 0) {
+        paint.current.copy(paint.target);
+        changed = true;
+      }
+    }
   }
 
   /* Анимации снаряжения */
   const ka = reduceMotion ? 1 : 1 - Math.exp(-dt * 3.4);
+  let animating = false;
   Object.keys(anim).forEach((key) => {
-    anim[key] += (targets[key] - anim[key]) * ka;
+    const diff = targets[key] - anim[key];
+    if (diff === 0) return;
+    anim[key] += diff * ka;
     if (Math.abs(targets[key] - anim[key]) < 0.0015) anim[key] = targets[key];
+    animating = true;
   });
-  updateEquipmentTransforms();
 
+  if (!changed && !animating && !autoRotate) return;   /* сцена в покое — кадр не рисуем */
+  if (animating) updateEquipmentTransforms();
+
+  /* В простое (автоповорот) хватает ~30 fps, при действиях пользователя — полная частота */
+  if (autoRotate && lastDrawAt && time - lastDrawAt < 30) return;
+  lastDrawAt = time;
+
+  if (paint.current && paint.material) paint.material.color.copy(paint.current);
+  const cp = Math.cos(cam.phi);
+  camera.position.set(Math.cos(cam.theta) * cp * cam.radius, cam.lookY + Math.sin(cam.phi) * cam.radius, Math.sin(cam.theta) * cp * cam.radius);
+  camera.lookAt(0, cam.lookY, 0.28);
   renderer.render(scene, camera);
 }
 
@@ -6014,6 +5968,10 @@ bootScene();
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const money = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
     const rub = (v) => money.format(Number(v) || 0) + ' ₽';
+    /* Цены на витрине — «от N ₽»: точной цены нет, стоимость подтверждает менеджер.
+       Поставьте false, чтобы вернуть точные цены, зачёркнутые старые цены и скидки. */
+    const PRICE_FROM = true;
+    const rubFrom = (v) => (PRICE_FROM ? 'от ' : '') + rub(v);
     const plural = (n, one, few, many) => {
         const a = Math.abs(n) % 100, b = a % 10;
         if (a > 10 && a < 20) return many;
@@ -6030,7 +5988,7 @@ bootScene();
     const categoryName = (slug) => { const c = catBySlug(slug); return c ? c.name : 'Без категории'; };
     const orderStatusBadge = (code) => { const s = ORDER_STATUS_MAP[code] || ORDER_STATUS_MAP.NEW; return `<span class="status-badge" data-style="${s.style}">${esc(s.label)}</span>`; };
     const quoteStatusBadge = (code) => { const s = QUOTE_STATUS_MAP[code] || QUOTE_STATUS_MAP.NEW; return `<span class="status-badge" data-style="${s.style}">${esc(s.label)}</span>`; };
-    const oldPriceOf = (p) => (p.oldPrice && p.oldPrice > p.price ? p.oldPrice : null);
+    const oldPriceOf = (p) => (!PRICE_FROM && p.oldPrice && p.oldPrice > p.price ? p.oldPrice : null);
     const discountOf = (p) => { const o = oldPriceOf(p); return o ? Math.round((1 - p.price / o) * 100) : 0; };
     const tpl = (id) => { const el = document.getElementById(id); return el ? el.innerHTML : ''; };
     const numOrNull = (v) => { if (v === null || v === undefined || String(v).trim() === '') return null; const n = Number(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
@@ -6281,6 +6239,9 @@ bootScene();
     }
 
     /* Бесконечный новогодний снег: лёгкий canvas-слой, не мешает кликам */
+    /* Бесконечный новогодний снег: лёгкий canvas-слой, не мешает кликам.
+       Оптимизация: готовые спрайты вместо stroke() каждый кадр, ~30 fps, DPR 1,
+       меньше снежинок, пауза в админке и при скрытой вкладке. */
     function initSnow() {
         if (!document.body || document.body.classList.contains('admin-mode')) return;
         const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -6293,17 +6254,57 @@ bootScene();
             canvas.setAttribute('aria-hidden', 'true');
             document.body.appendChild(canvas);
         }
-        const ctx = canvas.getContext && canvas.getContext('2d');
+        const ctx = canvas.getContext && canvas.getContext('2d', { alpha: true });
         if (!ctx) return;
-        let w = 0, h = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+        let w = 0, h = 0, flakes = [], raf = 0, last = 0, lastDraw = 0;
+        const FRAME_MS = 1000 / 30;
+        const FAR = 0, NEAR = 1;
+
+        /* Спрайты рисуются один раз в 2x и дальше только масштабируются */
+        const makeSprite = (size, draw) => {
+            const c = document.createElement('canvas');
+            c.width = c.height = size * 2;
+            const g = c.getContext('2d');
+            g.scale(2, 2);
+            g.translate(size / 2, size / 2);
+            draw(g, size);
+            return c;
+        };
+        const dotSprite = makeSprite(16, (g, size) => {
+            const grad = g.createRadialGradient(0, 0, 0, 0, 0, size / 2);
+            grad.addColorStop(0, 'rgba(226, 255, 244, 1)');
+            grad.addColorStop(0.3, 'rgba(226, 255, 244, .95)');
+            grad.addColorStop(0.55, 'rgba(226, 255, 244, .3)');
+            grad.addColorStop(1, 'rgba(226, 255, 244, 0)');
+            g.fillStyle = grad;
+            g.beginPath();
+            g.arc(0, 0, size / 2, 0, Math.PI * 2);
+            g.fill();
+        });
+        const starSprite = makeSprite(32, (g) => {
+            g.strokeStyle = 'rgba(226, 255, 244, 1)';
+            g.lineWidth = 1.6;
+            g.lineCap = 'round';
+            const R = 13;
+            for (let i = 0; i < 3; i++) {
+                g.rotate(Math.PI / 3);
+                g.beginPath();
+                g.moveTo(-R, 0);
+                g.lineTo(R, 0);
+                g.moveTo(R * 0.55, 0);
+                g.lineTo(R * 0.82, -R * 0.32);
+                g.moveTo(R * 0.55, 0);
+                g.lineTo(R * 0.82, R * 0.32);
+                g.stroke();
+            }
+        });
 
         const makeFlake = (fromTop) => {
-            const depth = Math.random();                 // 0 — далеко, 1 — близко
-            const near = depth > 0.78;
+            const near = Math.random() > 0.8;            // ~20% — крупные «звёздочки»
             return {
                 x: Math.random() * (w + 60) - 30,
                 y: fromTop ? -12 - Math.random() * 40 : Math.random() * (h + 20) - 10,
-                r: near ? 1.6 + Math.random() * 1.7 : 0.6 + Math.random() * 1.1,
+                size: near ? 12 + Math.random() * 10 : 4 + Math.random() * 5,
                 vy: near ? 26 + Math.random() * 26 : 12 + Math.random() * 20,
                 sway: near ? 14 + Math.random() * 22 : 8 + Math.random() * 16,
                 phase: Math.random() * Math.PI * 2,
@@ -6311,83 +6312,62 @@ bootScene();
                 rot: Math.random() * Math.PI,
                 spin: (Math.random() - 0.5) * 0.9,
                 a: near ? 0.42 + Math.random() * 0.34 : 0.22 + Math.random() * 0.32,
-                near
+                kind: near ? NEAR : FAR
             };
         };
 
         const resize = () => {
-            dpr = Math.min(2, window.devicePixelRatio || 1);
             w = window.innerWidth || 1000;
             h = window.innerHeight || 700;
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(h * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const count = Math.max(34, Math.min(86, Math.round((w / 18) + 18)));
+            canvas.width = w;
+            canvas.height = h;
+            const count = Math.max(22, Math.min(44, Math.round(w / 34) + 12));
             if (flakes.length > count) flakes.length = count;
             while (flakes.length < count) flakes.push(makeFlake(false));
             flakes.forEach((f) => { if (f.x > w + 30) f.x = Math.random() * w; });
         };
 
-        const drawFlake = (f) => {
-            ctx.save();
-            ctx.translate(f.x, f.y);
-            if (f.near) {
-                ctx.rotate(f.rot);
-                ctx.strokeStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
-                ctx.lineWidth = 0.9;
-                ctx.lineCap = 'round';
-                const R = f.r * 1.9;
-                for (let i = 0; i < 3; i++) {
-                    ctx.rotate(Math.PI / 3);
-                    ctx.beginPath();
-                    ctx.moveTo(-R, 0);
-                    ctx.lineTo(R, 0);
-                    ctx.stroke();
-                    // маленькие «веточки» на концах
-                    ctx.beginPath();
-                    ctx.moveTo(R * 0.55, 0);
-                    ctx.lineTo(R * 0.82, -R * 0.32);
-                    ctx.moveTo(R * 0.55, 0);
-                    ctx.lineTo(R * 0.82, R * 0.32);
-                    ctx.stroke();
-                }
-            } else {
-                ctx.fillStyle = 'rgba(226, 255, 244, ' + f.a.toFixed(3) + ')';
-                ctx.beginPath();
-                ctx.arc(0, 0, f.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-        };
-
         const frame = (now) => {
             raf = window.requestAnimationFrame(frame);
-            if (document.body.classList.contains('admin-mode')) { last = 0; return; }
-            const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+            if (document.body.classList.contains('admin-mode')) { last = 0; lastDraw = 0; return; }
+            if (lastDraw && now - lastDraw < FRAME_MS - 1) return;
+            const dt = Math.min(0.08, last ? (now - last) / 1000 : 0.016);
             last = now;
+            lastDraw = now;
             ctx.clearRect(0, 0, w, h);
             for (const f of flakes) {
                 f.y += f.vy * dt;
                 f.phase += f.rate * dt * 1.5;
                 f.rot += f.spin * dt;
                 f.x += Math.sin(f.phase) * f.sway * dt + (5 * dt);
-                if (f.y > h + 14) {
-                    f.y = -12 - Math.random() * 30;
+                if (f.y > h + 16) {
+                    f.y = -14 - Math.random() * 30;
                     f.x = Math.random() * (w + 60) - 30;
                 }
                 if (f.x < -40) f.x = w + 30;
                 if (f.x > w + 40) f.x = -30;
-                drawFlake(f);
+                ctx.globalAlpha = f.a;
+                const s = f.size, half = s / 2;
+                if (f.kind === NEAR) {
+                    const c = Math.cos(f.rot), sn = Math.sin(f.rot);
+                    ctx.setTransform(c, sn, -sn, c, f.x, f.y);
+                    ctx.drawImage(starSprite, -half, -half, s, s);
+                } else {
+                    ctx.setTransform(1, 0, 0, 1, 0, 0);
+                    ctx.drawImage(dotSprite, f.x - half, f.y - half, s, s);
+                }
             }
+            ctx.globalAlpha = 1;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
         };
 
         resize();
         window.addEventListener('resize', resize);
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-                if (raf) { window.cancelAnimationFrame(raf); raf = 0; last = 0; }
+                if (raf) { window.cancelAnimationFrame(raf); raf = 0; last = 0; lastDraw = 0; }
             } else if (!raf) {
-                last = 0;
+                last = 0; lastDraw = 0;
                 raf = window.requestAnimationFrame(frame);
             }
         });
@@ -6465,7 +6445,7 @@ bootScene();
                 <h3 class="product-name"><a href="#/product/${p.slug}">${esc(p.name)}</a></h3>
                 <p class="product-desc">${esc(p.shortDescription)}</p>
                 <div class="product-footer">
-                    <div class="product-price"><strong>${rub(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}</div>
+                    <div class="product-price"><strong>${rubFrom(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}</div>
                     ${p.stock > 0
                         ? `<form action="#/cart/add" method="post" data-cart-form data-product-id="${p.id}">
                             <input type="hidden" name="productId" value="${p.id}">
@@ -6718,7 +6698,7 @@ bootScene();
         if (p.sku) specs.push(['Артикул', p.sku]);
         if (cat) specs.push(['Категория', cat.name]);
         specs.push(['Наличие', p.stock > 0 ? p.stock + ' шт. на складе' : 'Под заказ']);
-        specs.push(['Цена', rub(p.price)]);
+        specs.push(['Цена', rubFrom(p.price)]);
 
         const html = `
         <section class="page-head">
@@ -6745,7 +6725,7 @@ bootScene();
                         ${p.sku ? `<span class="badge-soft">Артикул: ${esc(p.sku)}</span>` : ''}
                     </div>
                     <div class="product-price-row">
-                        <span class="now">${rub(p.price)}</span>
+                        <span class="now">${rubFrom(p.price)}</span>
                         ${old ? `<s class="was">${rub(old)}</s>` : ''}
                     </div>
                     <p class="lead">${esc(p.shortDescription)}</p>
@@ -6824,7 +6804,7 @@ bootScene();
                 <a class="cart-line-media" href="#/product/${p.slug}"><img src="${imageSrc(p.imageUrl)}" alt="${esc(p.name)}"></a>
                 <div class="cart-line-info">
                     <h3><a href="#/product/${p.slug}">${esc(p.name)}</a></h3>
-                    <span class="unit">${rub(p.price)} за шт.</span>
+                    <span class="unit">${rubFrom(p.price)} за шт.</span>
                     <div class="cart-line-controls">
                         <div class="qty-control">
                             <button type="button" data-cart-dec="${p.id}" aria-label="Уменьшить количество">−</button>
@@ -6835,7 +6815,7 @@ bootScene();
                     </div>
                 </div>
                 <div class="cart-line-total">
-                    <strong>${rub(l.lineTotal)}</strong>
+                    <strong>${rubFrom(l.lineTotal)}</strong>
                     ${p.stock > 0 && l.qty >= p.stock ? `<span class="stock-note">В наличии ${p.stock} шт.</span>` : ''}
                 </div>
             </div>`;
@@ -6853,9 +6833,9 @@ bootScene();
                 </div>
                 <aside class="summary-card">
                     <h3>Ваш заказ</h3>
-                    <div class="summary-row"><span>Товары (${s.units} шт.)</span><strong>${rub(s.subtotal)}</strong></div>
+                    <div class="summary-row"><span>Товары (${s.units} шт.)</span><strong>${rubFrom(s.subtotal)}</strong></div>
                     <div class="summary-row"><span>Доставка</span><span>рассчитывается при оформлении</span></div>
-                    <div class="summary-total"><span>Итого</span><strong>${rub(s.subtotal)}</strong></div>
+                    <div class="summary-total"><span>Итого</span><strong>${rubFrom(s.subtotal)}</strong></div>
                     <a class="btn-x btn-ember btn-block" href="#/checkout">Перейти к оформлению</a>
                     <p class="summary-note">Бесплатная доставка курьером по ${esc(CONTACTS.city)} при заказе от ${rub(FREE_FROM)}. Оплата при получении или по счёту — менеджер подтвердит заказ по телефону.</p>
                 </aside>
@@ -6957,7 +6937,7 @@ bootScene();
         const summaryItems = s.lines.map((l) => `
             <div class="checkout-item">
                 <span><b>${esc(l.product.name)}</b> × <span>${l.qty}</span></span>
-                <strong>${rub(l.lineTotal)}</strong>
+                <strong>${rubFrom(l.lineTotal)}</strong>
             </div>`).join('');
 
         return `
@@ -7025,9 +7005,9 @@ bootScene();
                     <aside class="summary-card checkout-summary">
                         <h3>Ваш заказ</h3>
                         <div class="checkout-items">${summaryItems}</div>
-                        <div class="summary-row"><span>Товары</span><strong>${rub(s.subtotal)}</strong></div>
+                        <div class="summary-row"><span>Товары</span><strong>${rubFrom(s.subtotal)}</strong></div>
                         <div class="summary-row"><span>Доставка</span><strong id="summaryDelivery">—</strong></div>
-                        <div class="summary-total"><span>Итого</span><strong id="summaryTotal">${rub(s.subtotal)}</strong></div>
+                        <div class="summary-total"><span>Итого</span><strong id="summaryTotal">${rubFrom(s.subtotal)}</strong></div>
                         <button class="btn-x btn-ember btn-block" type="submit">Подтвердить заказ</button>
                         <p class="summary-note">Нажимая кнопку, вы соглашаетесь с условиями обработки данных. Менеджер позвонит для подтверждения наличия и сроков.</p>
                         <a class="link-arrow mt-2" href="#/cart">Изменить корзину</a>
@@ -7082,7 +7062,7 @@ bootScene();
                 label = delivery > 0 ? rub(delivery) : 'бесплатно';
             }
             if (deliveryEl) deliveryEl.textContent = label;
-            if (totalEl) totalEl.textContent = rub(subtotal + delivery);
+            if (totalEl) totalEl.textContent = rubFrom(subtotal + delivery);
         };
 
         form.addEventListener('change', (event) => {
@@ -7210,7 +7190,7 @@ bootScene();
         const items = o.items.map((it) => `
             <div class="order-item-row">
                 <span>${it.slug ? `<a href="#/product/${it.slug}">${esc(it.name)}</a>` : esc(it.name)} × <span>${it.qty}</span></span>
-                <strong>${rub(it.lineTotal)}</strong>
+                <strong>${rubFrom(it.lineTotal)}</strong>
             </div>`).join('');
         const rows = [];
         rows.push(`<div class="summary-row"><span>Получатель</span><strong>${esc(o.customerName)}</strong></div>`);
@@ -7240,9 +7220,9 @@ bootScene();
                     <p class="lead mt-3">Мы получили заказ и свяжемся с вами по телефону <strong>${esc(o.phone)}</strong>, чтобы подтвердить наличие, сроки и способ получения.</p>
                     <div class="order-summary-list">${rows.join('')}</div>
                     <div class="order-items">${items}</div>
-                    <div class="summary-total"><span>Товары</span><strong style="font-size:1rem">${rub(o.subtotal)}</strong></div>
+                    <div class="summary-total"><span>Товары</span><strong style="font-size:1rem">${rubFrom(o.subtotal)}</strong></div>
                     <div class="summary-row"><span>Доставка</span><strong>${o.deliveryCost > 0 ? rub(o.deliveryCost) : 'бесплатно'}</strong></div>
-                    <div class="summary-total"><span>Итого к оплате</span><strong>${rub(o.total)}</strong></div>
+                    <div class="summary-total"><span>Итого к оплате</span><strong>${rubFrom(o.total)}</strong></div>
                     <div class="success-actions">
                         <a class="btn-x btn-ink" href="#/catalog">Вернуться в каталог</a>
                         <a class="btn-x btn-outline" href="${esc(CONTACTS.whatsapp)}" target="_blank" rel="noopener">Написать в WhatsApp</a>
@@ -7271,7 +7251,7 @@ bootScene();
         if (select) {
             const options = visibleProducts().slice().sort((a, b) => a.name.localeCompare(b.name, 'ru'));
             select.innerHTML = '<option value="">Подбор комплекта / другой товар</option>' +
-                options.map((p) => `<option value="${p.id}">${esc(p.name)} — ${rub(p.price)}</option>`).join('');
+                options.map((p) => `<option value="${p.id}">${esc(p.name)} — ${rubFrom(p.price)}</option>`).join('');
         }
 
         const sync = () => {
@@ -7416,7 +7396,7 @@ bootScene();
             const small = label.querySelector('.cfg-option-text small');
             if (small) small.textContent = p.shortDescription || '';
             const priceBox = label.querySelector('.cfg-option-price');
-            if (priceBox) priceBox.innerHTML = `<strong>${rub(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}`;
+            if (priceBox) priceBox.innerHTML = `<strong>${rubFrom(p.price)}</strong>${old ? `<s>${rub(old)}</s>` : ''}`;
         });
         ['tent', 'awning'].forEach((key) => {
             const inputs = $$('input[data-opt="' + key + '"]', root);

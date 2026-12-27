@@ -36,7 +36,7 @@
                         </a>
                         <div class="cart-line-info">
                             <h3><a th:href="@{'/product/' + ${line.slug}}" th:text="${line.name}">Товар</a></h3>
-                            <span class="unit" th:text="${line.priceText} + ' за шт.'">289 000 ₽ за шт.</span>
+                            <span class="unit" th:text="'от ' + ${line.priceText} + ' за шт.'">от 289 000 ₽ за шт.</span>
                             <div class="cart-line-controls">
                                 <div class="qty-control">
                                     <form method="post" th:action="@{/cart/update}">
@@ -62,7 +62,7 @@
                             </div>
                         </div>
                         <div class="cart-line-total">
-                            <strong th:text="${line.lineTotalText}">289 000 ₽</strong>
+                            <strong th:text="'от ' + ${line.lineTotalText}">от 289 000 ₽</strong>
                             <span class="stock-note" th:if="${line.stock <= 0}">Нет в наличии — оформить нельзя</span>
                             <span class="stock-note" th:if="${line.stock > 0 and line.quantity >= line.stock}" th:text="'В наличии ' + ${line.stock} + ' шт.'">В наличии 4 шт.</span>
                         </div>
@@ -82,7 +82,7 @@
                 <h3>Ваш заказ</h3>
                 <div class="summary-row">
                     <span>Товары (<span th:text="${cartView.totalUnits}">1</span> шт.)</span>
-                    <strong th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                    <strong th:text="'от ' + ${cartView.subtotalText}">от 289 000 ₽</strong>
                 </div>
                 <div class="summary-row">
                     <span>Доставка</span>
@@ -90,7 +90,7 @@
                 </div>
                 <div class="summary-total">
                     <span>Итого</span>
-                    <strong th:text="${cartView.subtotalText}">289 000 ₽</strong>
+                    <strong th:text="'от ' + ${cartView.subtotalText}">от 289 000 ₽</strong>
                 </div>
                 <a class="btn-x btn-ember btn-block" th:href="@{/checkout}" th:if="${#lists.isEmpty(cartView.lines.?[stock <= 0])}">Перейти к оформлению</a>
                 <button class="btn-x btn-ember btn-block" type="button" disabled th:if="${!#lists.isEmpty(cartView.lines.?[stock <= 0])}">Есть товары не в наличии</button>

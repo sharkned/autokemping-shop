@@ -19,6 +19,12 @@ public final class Money {
         return format.format(value) + " ₽";
     }
 
+    /** Цена на витрине выводится как «от N ₽»: точная стоимость подтверждается менеджером. */
+    public static String from(BigDecimal value) {
+        if (value == null) return "—";
+        return "от " + rub(value);
+    }
+
     public static BigDecimal zeroIfNull(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
     }

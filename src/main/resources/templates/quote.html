@@ -29,7 +29,7 @@
                         <label class="form-label" for="quoteProduct">Интересующий товар</label>
                         <select class="form-select" th:field="*{productId}" data-quote-select>
                             <option value="">Подбор комплекта / другой товар</option>
-                            <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name} + ' — ' + ${p.priceText}">Товар</option>
+                            <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name} + ' — от ' + ${p.priceText}">Товар</option>
                         </select>
                         <div class="form-text">Выберите позицию из каталога или укажите свой вариант ниже.</div>
                     </div>

@@ -84,6 +84,9 @@ public class Product {
 
     public String getPriceText() { return Money.rub(price); }
 
+    /** Цена для витрины: «от 289 000 ₽» (точная цена остаётся в price/priceText для админки и API). */
+    public String getPriceFromText() { return Money.from(price); }
+
     public String getOldPriceText() { return Money.rub(oldPrice); }
 
     public int getDiscountPercent() {

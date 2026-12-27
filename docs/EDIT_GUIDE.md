@@ -75,6 +75,15 @@ IntelliJ IDEA, VS Code, Notepad++ или любом текстовом реда�
 
 **Снежинки:** `initSnow()` в `static/js/app.js` (и его копия в `scripts/single/app-single.js`) создаёт `<canvas id="snowCanvas" class="snow-canvas">`,
 плотность и скорость flakes задаются в `resize()` / `makeFlake()`. Чтобы отключить снег совсем, уберите вызов `initSnow()` или скройте `.snow-canvas` в CSS.
+Снег оптимизирован: спрайты `dotSprite` / `starSprite` создаются один раз, кадры ограничены ~30 fps (`FRAME_MS`), canvas рисуется в DPR 1 (1 пиксель = 1 CSS-пиксель), 22–44 снежинки. Не возвращайте `stroke()` на каждый кадр и `dpr = 2` — это главный источник лагов на слабых GPU.
+
+**Производительность (что не сломать при правках):**
+- `backdrop-filter` оставлен только у `.site-header`, `.quick-search`, `.mobile-tabbar` и `.admin-side` (плюс fallback в `@supports not`). Новым карточкам, кнопкам и оверлеям blur не добавляйте: «стекло» рисуется полупрозрачными градиентами `--glass-*`. Особенно важно не вешать blur на элементы поверх 3D-сцены (`.stage-btn`, `.constructor-stage-badge`) — он пересчитывается каждый кадр.
+- У `html` нет `background-attachment: fixed`, у `body::before` (аврора) нет `filter: blur()` — только `transform` в `@keyframes aurora`.
+- 3D-конфигуратор (`constructor.js`): `renderFrame` рисует кадр только если изменилась камера, цвет, анимация снаряжения или пришёл `needsDraw` (его ставят `resizeScene` и `applySceneState`); при `IntersectionObserver` вне экрана рендер на паузе; `setPixelRatio` ≤ 1.5; тень 1024. При добавлении новой анимации в сцену не забывайте про `needsDraw = true` в `applySceneState`.
+- Сборка `scripts/single/build.mjs` ищет точные строки `renderer.setAnimationLoop(renderFrame);` и `if (window.ResizeObserver) new ResizeObserver(resizeScene).observe(stageEl);` — не переформатируйте их.
+
+**Цены «от … ₽»:** на витрине точных цен нет. Сервер: `Money.from(...)` и `Product.getPriceFromText()` в шаблонах (`fragments/product.html`, `product.html`, `constructor.html`, `quote.html`, `cart.html`, `checkout.html`, `order-success.html`); в JSON API и админке остаются точные `price` / `priceText`. Однофайловая версия: `rubFrom()` и флаг `PRICE_FROM = true` в `scripts/single/app-single.js` и `static/js/constructor.js` (`false` возвращает точные цены, старые цены и скидки). Захваченные шаблоны `scripts/single/captured/*.html` тоже содержат «от» — при новом захвате проверьте цены.
 
 **Плавность:** скорость и стиль переходов задают переменные `--ease-out`, `--ease-soft`, `--ease-spring` в `:root` (`app.css`).
 Какие блоки появляются при прокрутке, перечислено в `REVEAL_SELECTOR` в `initReveal()` (`app.js` и `app-single.js`);
