@@ -323,7 +323,7 @@ ul { margin: 0; padding: 0; list-style: none; }
     pointer-events: none;
 }
 .site-header.is-scrolled { background: rgba(4, 19, 14, .94); box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .85); -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%); }
-.header-inner { display: flex; align-items: center; gap: 20px; height: 78px; }
+.header-inner { display: flex; align-items: center; gap: 14px; height: 78px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); flex: none; }
 .brand:hover { color: var(--ink); }
 .brand-mark { width: 40px; height: 40px; color: #A9F7D9; flex: none; filter: drop-shadow(0 4px 12px rgba(72, 227, 172, .35)); }
@@ -336,11 +336,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 .brand--light .brand-mark { color: #B9F8E0; }
 .brand--light .brand-text small { color: rgba(238, 251, 245, .55); }
 
-.main-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.main-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .main-nav a {
-    padding: 9px 13px;
+    padding: 9px 11px;
     border-radius: 999px;
-    font-size: .87rem;
+    font-size: .86rem;
     font-weight: 600;
     color: var(--ink-soft);
     white-space: nowrap;
@@ -371,9 +371,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .icon-btn:hover { background: rgba(125, 245, 196, .14); border-color: rgba(125, 245, 196, .45); color: var(--mint); transform: translateY(-1px); }
 .icon-btn svg { width: 20px; height: 20px; }
 .search-open .header-search-toggle { background: rgba(125, 245, 196, .2); border-color: rgba(125, 245, 196, .55); color: var(--mint); }
-.header-phone { display: flex; flex-direction: column; line-height: 1.15; text-align: right; padding: 0 4px; }
+.header-phone { display: flex; flex-direction: column; flex: none; line-height: 1.15; text-align: right; padding: 0 4px; }
 .header-phone-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
-.header-phone-number { font-size: .9rem; font-weight: 700; color: var(--ink); }
+.header-phone-number { font-size: .9rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .header-phone:hover .header-phone-number { color: var(--mint); }
 .cart-btn {
     display: inline-flex;
@@ -431,7 +431,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     left: 0; right: 0;
     top: 100%;
     padding: 16px 0 20px;
-    background: linear-gradient(180deg, rgba(7, 28, 21, .95), rgba(5, 21, 15, .9));
+    /* Фон панели непрозрачный: под ней просвечивал текст страницы и мешал читать подсказки */
+    background: linear-gradient(180deg, #09231A 0%, #061912 100%);
     border-bottom: 1px solid var(--glass-border);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     backdrop-filter: blur(16px) saturate(140%);
@@ -440,6 +441,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .quick-search[hidden] { display: none !important; }
 @keyframes search-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+/* Затемнение страницы под открытым поиском (клик по нему закрывает панель) */
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+body.search-open::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1020;
+    background: rgba(2, 12, 9, .58);
+    animation: scrim-in .24s ease both;
+}
 .quick-search-form {
     display: flex;
     align-items: center;
@@ -733,6 +744,9 @@ body.admin-mode .snow-canvas { display: none; }
 /* ---------- Карточки товаров ---------- */
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .product-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* «Похожие товары»: одна-две карточки не прижимаются к левому краю, а встают по центру */
+.product-grid--related { display: flex; flex-wrap: wrap; justify-content: center; }
+.product-grid--related > * { flex: 0 1 calc((100% - 60px) / 4); min-width: 0; max-width: calc((100% - 60px) / 4); }
 .product-card {
     display: flex;
     flex-direction: column;
@@ -1333,7 +1347,8 @@ textarea.form-control { min-height: 112px; resize: vertical; }
 .footer-brand p { font-size: .88rem; line-height: 1.65; margin-top: 18px; max-width: 360px; color: rgba(238, 251, 245, .6); }
 .footer-col { display: flex; flex-direction: column; gap: 10px; }
 .footer-col h4 { color: var(--mint); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; margin-bottom: 6px; }
-.footer-col a, .footer-col span { font-size: .88rem; color: rgba(238, 251, 245, .68); line-height: 1.5; }
+.footer-col a, .footer-col span { font-size: .88rem; color: rgba(238, 251, 245, .68); line-height: 1.5; text-wrap: pretty; }
+.footer-brand p { text-wrap: pretty; }
 .footer-col a:hover { color: var(--mint); }
 .footer-phone { font-weight: 800; color: #F2FFF9 !important; font-size: 1rem !important; }
 .footer-bottom { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; padding-top: 24px; font-size: .78rem; color: rgba(238, 251, 245, .48); }
@@ -1393,6 +1408,11 @@ html.ak-reveal [data-reveal].is-revealed {
     opacity: 1;
     translate: 0 0;
 }
+/* Печать и экспорт в PDF: скрытые до прокрутки блоки не должны пропадать */
+@media print {
+    html.ak-reveal [data-reveal] { opacity: 1 !important; translate: none !important; transition: none !important; }
+    #app.page-enter, .hero-copy > *, .hero-visual { animation: none !important; }
+}
 
 /* ---------- Запасной вариант без backdrop-filter ---------- */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -1419,9 +1439,17 @@ html.ak-reveal [data-reveal].is-revealed {
     .cart-btn-label { display: none; }
     .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .product-grid--related > * { max-width: calc((100% - 40px) / 3); flex-basis: calc((100% - 40px) / 3); }
     .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .footer-top { grid-template-columns: 1.4fr minmax(0, 1fr) minmax(0, 1fr); }
     .footer-col:last-child { grid-column: 1 / -1; }
+}
+/* Узкий десктоп перед бургер-меню: чуть поджимаем навигацию, чтобы шапка не вылезала за контейнер */
+@media (min-width: 992px) and (max-width: 1099.98px) {
+    .header-inner { gap: 10px; }
+    .main-nav a { padding: 8px 8px; font-size: .81rem; }
+    .header-actions { gap: 8px; margin-left: 2px; }
+    .brand-text strong { font-size: .84rem; }
 }
 
 @media (max-width: 991.98px) {
@@ -1542,6 +1570,7 @@ html.ak-reveal [data-reveal].is-revealed {
     .hero-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 16px 18px; }
     .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .product-grid, .product-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .product-grid--related > * { max-width: calc((100% - 12px) / 2); flex-basis: calc((100% - 12px) / 2); }
     .product-body { padding: 14px; }
     .product-name { font-size: .94rem; }
     .product-desc { font-size: .8rem; }
@@ -1567,6 +1596,7 @@ html.ak-reveal [data-reveal].is-revealed {
 
 @media (max-width: 479.98px) {
     .product-grid, .product-grid--3 { grid-template-columns: minmax(0, 1fr); }
+    .product-grid--related > * { max-width: none; flex-basis: 100%; }
     .cat-grid { grid-template-columns: minmax(0, 1fr); }
     .cat-card { min-height: 150px; }
     .hero-actions .btn-x { width: 100%; }
@@ -1968,28 +1998,36 @@ html.ak-reveal [data-reveal].is-revealed {
 .cfg-kit { display: flex; flex-direction: column; gap: 0; margin-bottom: 8px; }
 .cfg-kit-item {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 0;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
     border-bottom: 1px dashed var(--line);
     font-size: .84rem;
 }
-.cfg-kit-name { color: var(--ink-soft); line-height: 1.35; min-width: 0; }
+.cfg-kit-name { flex: 1 1 auto; color: var(--ink-soft); line-height: 1.35; min-width: 0; }
 .cfg-kit-name em { display: block; font-style: normal; font-size: .72rem; color: var(--amber); font-weight: 600; margin-top: 1px; }
 .cfg-kit-price { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; font-weight: 800; flex: none; }
 .cfg-kit-price s { font-weight: 500; font-size: .74rem; color: var(--muted); }
+/* Кнопка удаления — полноценная круглая зона нажатия 28×28, визуально прижата к правому краю текста */
 .cfg-kit-remove {
     border: 0;
     background: none;
-    padding: 0 0 0 2px;
+    width: 28px;
+    height: 28px;
+    margin: -3px -7px -3px -3px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
     color: var(--muted);
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     line-height: 1;
     cursor: pointer;
     flex: none;
+    transition: color .18s ease, background .18s ease;
 }
-.cfg-kit-remove:hover { color: #FFB0A4; }
+.cfg-kit-remove:hover { color: #FFB0A4; background: rgba(255, 143, 128, .14); }
+.cfg-kit-remove:focus-visible { outline: 2px solid var(--mint); outline-offset: 0; color: var(--mint); }
 .cfg-kit-empty { padding: 8px 0; font-size: .84rem; color: var(--muted); }
 .cfg-savings {
     display: inline-flex;
@@ -2115,6 +2153,9 @@ html.ak-reveal [data-reveal].is-revealed {
     .stage-btn { padding: 7px 11px; font-size: .7rem; }
     .constructor-stage-hint { left: 12px; bottom: 11px; font-size: .68rem; max-width: 62%; line-height: 1.35; }
     .constructor-panel { padding: 18px 14px 20px; border-radius: 24px; }
+    .cfg-total { gap: 8px; }
+    .cfg-total span { font-size: .84rem; }
+    .cfg-total strong { flex: none; font-size: 1.28rem; }
     .constructor-promo-actions .btn-x { width: 100%; }
     .promo-tags span { font-size: .7rem; padding: 5px 10px; }
 }
@@ -6764,7 +6805,7 @@ bootScene();
                     <div><span class="eyebrow">Из той же категории</span><h2 class="display-sm">Похожие товары</h2></div>
                     ${cat ? `<a class="link-arrow" href="#/catalog?category=${cat.slug}">Все товары категории</a>` : ''}
                 </div>
-                <div class="product-grid">${related.map(productCard).join('')}</div>
+                <div class="product-grid product-grid--related">${related.map(productCard).join('')}</div>
             </section>` : ''}
         </section>`;
 

@@ -1275,7 +1275,7 @@
                     <div><span class="eyebrow">Из той же категории</span><h2 class="display-sm">Похожие товары</h2></div>
                     ${cat ? `<a class="link-arrow" href="#/catalog?category=${cat.slug}">Все товары категории</a>` : ''}
                 </div>
-                <div class="product-grid">${related.map(productCard).join('')}</div>
+                <div class="product-grid product-grid--related">${related.map(productCard).join('')}</div>
             </section>` : ''}
         </section>`;
 

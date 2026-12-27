@@ -121,7 +121,7 @@
                 </div>
                 <a class="link-arrow" th:if="${product.category != null}" th:href="@{/catalog(category=${product.category.slug})}">Все товары категории</a>
             </div>
-            <div class="product-grid">
+            <div class="product-grid product-grid--related">
                 <th:block th:each="p : ${related}">
                     <article th:replace="~{fragments/product :: card(${p})}"></article>
                 </th:block>
