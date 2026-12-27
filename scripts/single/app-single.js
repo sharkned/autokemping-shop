@@ -1109,14 +1109,22 @@
                     ${chips.length ? `<div class="active-filters">${chips.join('')}</div>` : ''}
                     ${list.length
                         ? `<div class="product-grid product-grid--3">${list.map(productCard).join('')}</div>`
-                        : `<div class="empty-state">
-                            <h3>Ничего не нашлось</h3>
-                            <p>Попробуйте изменить фильтры или оставьте заявку — подберём снаряжение под ваш автомобиль и задачу.</p>
-                            <div class="d-flex flex-wrap gap-2 justify-content-center">
-                                <a class="btn-x btn-ink btn-sm-x" href="#/catalog">Сбросить фильтры</a>
-                                <a class="btn-x btn-outline btn-sm-x" href="#/quote">Оставить заявку на расчёт</a>
-                            </div>
-                        </div>`}
+                        : (visibleProducts().length === 0
+                            ? `<div class="empty-state">
+                                <h3>Каталог пока пуст</h3>
+                                <p>Товары скоро появятся. А пока оставьте заявку — подберём снаряжение под ваш автомобиль и задачу.</p>
+                                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                    <a class="btn-x btn-ink btn-sm-x" href="#/quote">Оставить заявку на расчёт</a>
+                                </div>
+                            </div>`
+                            : `<div class="empty-state">
+                                <h3>Ничего не нашлось</h3>
+                                <p>Попробуйте изменить фильтры или оставьте заявку — подберём снаряжение под ваш автомобиль и задачу.</p>
+                                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                    <a class="btn-x btn-ink btn-sm-x" href="#/catalog">Сбросить фильтры</a>
+                                    <a class="btn-x btn-outline btn-sm-x" href="#/quote">Оставить заявку на расчёт</a>
+                                </div>
+                            </div>`)}
                 </div>
             </div>
         </section>`;
@@ -2286,7 +2294,7 @@
                 <table class="admin-table" id="adminProductsTable">
                     <thead><tr><th>Товар</th><th>Категория</th><th>Цена</th><th>Наличие</th><th>Метка</th><th class="ta-right">Действия</th></tr></thead>
                     <tbody>
-                        ${rows || '<tr><td colspan="6"><div class="empty-admin">В каталоге пока нет товаров. Добавьте первый товар — он сразу появится на витрине.</div></td></tr>'}
+                        ${rows || '<tr><td colspan="6"><div class="empty-admin">В каталоге пока нет товаров. Добавьте первый товар — он сразу появится на витрине. Вернуть исходный демо-каталог можно в разделе «Настройки и данные».</div></td></tr>'}
                         <tr id="adminProductsEmpty" hidden><td colspan="6"><div class="empty-admin">По вашему запросу ничего не найдено. Измените фильтры или поиск.</div></td></tr>
                     </tbody>
                 </table>
@@ -2296,7 +2304,7 @@
         return {
             html: adminShell('products', {
                 crumb: 'Каталог', title: 'Товары',
-                actions: `<a class="btn-admin" href="#/catalog" target="_blank" rel="noopener">${adminIcon('site')} Открыть витрину</a><a class="btn-admin btn-admin--primary" href="#/admin/products/new">+ Добавить товар</a>`,
+                actions: `<a class="btn-admin" href="#/catalog" target="_blank" rel="noopener">${adminIcon('site')} Открыть витрину</a>${PRODUCTS.length ? '<button class="btn-admin btn-admin--danger" type="button" data-products-delete-all>Удалить все товары</button>' : ''}<a class="btn-admin btn-admin--primary" href="#/admin/products/new">+ Добавить товар</a>`,
                 content: content
             }),
             title: 'Товары', bodyClass: 'admin-mode admin-body', after: initAdminProducts
@@ -2333,6 +2341,21 @@
         if (cat) cat.addEventListener('change', apply);
         if (stock) stock.addEventListener('change', apply);
         apply();
+
+        const delAllBtn = $('[data-products-delete-all]');
+        if (delAllBtn) {
+            delAllBtn.addEventListener('click', () => {
+                const n = PRODUCTS.length;
+                if (!n) return;
+                const sure = window.confirm('Удалить ВСЕ товары (' + n + ' ' + plural(n, 'товар', 'товара', 'товаров') + ') из каталога?\n\nОни исчезнут с витрины, из 3D-конфигуратора и из корзины. Категории, заказы и заявки останутся. Действие нельзя отменить — каталог можно вернуть кнопкой «Сбросить каталог» в разделе «Настройки и данные».');
+                if (!sure) return;
+                PRODUCTS = [];
+                saveCatalog();
+                clearCart();
+                toast('Каталог очищен: удалено ' + n + ' ' + plural(n, 'товар', 'товара', 'товаров'));
+                rerenderAdmin(false);
+            });
+        }
 
         table.addEventListener('click', (event) => {
             const hideBtn = event.target.closest ? event.target.closest('[data-prod-hide]') : null;
